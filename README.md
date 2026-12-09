@@ -2,6 +2,8 @@
 
 # SpotiFlee
 
+<p align="center"><a href="https://argynsys.github.io/taste-transfer/"><strong>🌐 Открыть SpotiFlee</strong></a> · <a href="https://argynsys.github.io/taste-transfer/privacy.html">Конфиденциальность</a></p>
+
 Я сделал этот проект для переезда со старого Spotify-аккаунта на новый. Не хотелось заново собирать библиотеку и артистов вручную, поэтому сначала переношу сохранённую музыку, подписки и собственные плейлисты. Старый аккаунт при этом остаётся как есть.
 
 Это статический сайт: личный сервер не нужен, а Spotify-токен остаётся в памяти вкладки. Проект пока использует Spotify Web API и требует Client ID приложения Spotify.
@@ -10,7 +12,7 @@
 
 | Данные | Перенос |
 | --- | --- |
-| Сохранённые треки | Да |
+| Лайкнутые треки | Добавляются в «Любимые треки» нового аккаунта, не в плейлист |
 | Сохранённые альбомы | Да |
 | Подписки на артистов | Да |
 | Плейлисты, созданные старым аккаунтом | Копируются; в новом аккаунте создаются закрытыми |
@@ -20,15 +22,21 @@
 
 Spotify не предоставляет API для чтения или записи своей внутренней модели рекомендаций. Перенос библиотеки и собственных плейлистов сохраняет доступные данные аккаунта, но не восстанавливает алгоритмические рекомендации.
 
+## Как пользоваться
+
+1. На [сайте SpotiFlee](https://argynsys.github.io/taste-transfer/) укажи Client ID своего Spotify-приложения.
+2. Подключи старый аккаунт и проверь найденные данные.
+3. Подключи новый аккаунт и сверь оба Spotify ID.
+4. Запусти перенос. Лайкнутые треки сохраняются в раздел «Любимые треки», а собственные плейлисты копируются отдельно и остаются приватными.
+
+При повторном запуске SpotiFlee находит свои копии плейлистов: завершённые пропускает, а прерванные продолжает с недобавленных треков. Если состав найденной копии вручную меняли, программа оставляет её как есть и сообщает об этом, чтобы случайно не затереть изменения.
+
 ## Запуск
 
-1. Создай приложение в [Spotify Developer Dashboard](https://developer.spotify.com/dashboard).
-2. Скопируй Client ID. Client Secret этому сайту не нужен.
-3. В настройках приложения добавь Redirect URI, который показывает страница. Адрес должен совпадать полностью, включая завершающий `/`, если он есть.
-4. Для Personal Tier владелец приложения должен иметь Premium. Добавь оба аккаунта в User Management: Personal Tier рассчитан на владельца и ещё до пяти пользователей.
-5. Открой сайт по HTTPS, введи Client ID и подключи старый аккаунт.
-6. Проверь собранную библиотеку, затем подключи новый аккаунт и сверь Spotify ID.
-7. Нажми «Начать перенос», когда сводка выглядит правильно.
+1. Создай приложение в [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) и скопируй Client ID. Client Secret не нужен.
+2. Добавь в приложении Redirect URI, который показывает сайт; адрес должен совпадать полностью.
+3. Для Personal Tier владелец приложения должен иметь Premium и добавить оба аккаунта в User Management.
+4. Открой сайт по HTTPS, введи Client ID и следуй трём шагам на странице.
 
 На GitHub Pages сайт будет открываться по HTTPS. Для локальной разработки запусти простой статический сервер из папки проекта, например:
 
@@ -58,7 +66,7 @@ python3 -m http.server 8000
 - Запросы идут из браузера напрямую к Spotify. У проекта нет API-сервера, базы данных, аналитики и рекламных скриптов. Шрифты лежат в репозитории, поэтому страница не обращается к Google Fonts.
 - Перенос добавляет данные в целевой аккаунт. Он не удаляет ничего из исходного аккаунта и не отменяет подписки.
 
-Если запрос завершится ошибкой в середине работы, Spotify может уже сохранить часть изменений. Повторный запуск безопасен для библиотеки; плейлисты могут получить повторные копии.
+Если запрос завершится ошибкой в середине работы, Spotify может уже сохранить часть изменений. При повторном запуске лайкнутые треки отправляются в библиотеку через endpoint сохранённых элементов, а плейлисты проверяются по маркеру источника. Полная копия пропускается; неполная продолжается с оставшихся треков. Изменённые вручную копии программа не переписывает и помечает для проверки.
 
 ## Границы API
 
@@ -70,14 +78,15 @@ YouTube Music, Deezer и SoundCloud пока не подключены. Для Y
 
 ## English
 
-SpotiFlee is a small browser-based tool for moving from one Spotify account to another. It copies saved music, followed artists, and user-owned playlists. The site is static: Spotify requests run in the browser, with no project server or database.
+SpotiFlee is a small browser-based tool for moving from one Spotify account to another. [Open the site](https://argynsys.github.io/taste-transfer/). It copies saved music, followed artists, and user-owned playlists. The site is static: Spotify requests run in the browser, with no project server or database.
 
 ### Current scope
 
-- Saved tracks and albums are added to the destination library.
+- Liked tracks are saved to the destination account’s “Liked Songs” library, not made into a playlist. Albums are saved to the library too.
 - Followed artists are followed on the destination account.
 - Playlists owned by the source account are copied as private playlists.
 - Playlists owned by other people and collaborative playlists are skipped.
+- Re-running detects completed copies and resumes interrupted ones; playlists whose contents were changed manually are left untouched and flagged for review.
 - Listening history, Wrapped, and Spotify's internal recommendation model cannot be imported.
 
 To run it, create a Spotify Developer app, enter its Client ID on the page, and register the exact Redirect URI shown there. No Client Secret is used. Personal Tier requires Premium for the app owner and supports the owner plus up to five additional users.

@@ -16,6 +16,7 @@ const TARGET_SCOPES = [
   'user-read-private',
   'user-library-modify',
   'user-follow-modify',
+  'playlist-read-private',
   'playlist-modify-private'
 ];
 
@@ -398,7 +399,8 @@ async function saveLibraryItems(token, uris, type, progress) {
 }
 
 async function createPlaylist(token, playlist) {
-  const descriptionParts = [playlist.description, `Перенесено из старого аккаунта через SpotiFlee. Источник: ${playlist.url}`].filter(Boolean);
+  const marker = `[SpotiFlee source playlist: ${playlist.id}]`;
+  const descriptionParts = [marker, playlist.description, `Источник: ${playlist.url}`].filter(Boolean);
   return fetchSpotify('/me/playlists', token, {
     method: 'POST',
     body: JSON.stringify({
@@ -410,6 +412,37 @@ async function createPlaylist(token, playlist) {
   });
 }
 
+function isPlaylistPrefix(candidate, source) {
+  return candidate.length <= source.length && candidate.every((uri, index) => uri === source[index]);
+}
+
+async function findExistingPlaylistCopy(token, sourcePlaylist, targetPlaylists, targetAccountId) {
+  const marker = `[SpotiFlee source playlist: ${sourcePlaylist.id}]`;
+  const previousCopyName = `${sourcePlaylist.name} (копия)`;
+  const matches = targetPlaylists.filter((playlist) => {
+    if (playlist.owner?.id !== targetAccountId) return false;
+    const description = playlist.description || '';
+    return description.includes(marker)
+      || description.includes(sourcePlaylist.url)
+      || (playlist.name === previousCopyName && description.includes('SpotiFlee'));
+  });
+  if (!matches.length) return null;
+
+  const sourceUris = sourcePlaylist.items.filter(Boolean);
+  let bestPrefix = null;
+  let firstMismatch = null;
+  for (const playlist of matches) {
+    const targetUris = await collectPlaylistItems(playlist.id, token);
+    const candidate = { playlist, targetUris, matchCount: matches.length };
+    if (isPlaylistPrefix(targetUris, sourceUris)) {
+      if (!bestPrefix || targetUris.length > bestPrefix.targetUris.length) bestPrefix = candidate;
+    } else if (!firstMismatch) {
+      firstMismatch = candidate;
+    }
+  }
+  return bestPrefix || { ...firstMismatch, needsReview: true };
+}
+
 async function addPlaylistTracks(token, playlistId, uris, progress) {
   const batches = chunks(uris.filter(Boolean), 100);
   for (let index = 0; index < batches.length; index += 1) {
@@ -417,7 +450,7 @@ async function addPlaylistTracks(token, playlistId, uris, progress) {
       method: 'POST',
       body: JSON.stringify({ uris: batches[index] })
     });
-      progress(Math.min((index + 1) * 100, uris.length), uris.length);
+    progress(Math.min((index + 1) * 100, uris.length), uris.length);
   }
 }
 
@@ -459,27 +492,54 @@ async function runTransfer() {
       $('progress-label').textContent = `${label}${total > 0 ? `: ${count} из ${total}` : ''}`;
     };
 
-    transferReport.transferred.saved_tracks = await saveLibraryItems(token, snapshot.saved_tracks, 'Треки', update);
+    const targetPlaylists = snapshot.playlists.length
+      ? await getAllPages('/me/playlists?limit=50', token)
+      : [];
+
+    transferReport.transferred.saved_tracks = await saveLibraryItems(token, snapshot.saved_tracks, 'Любимые треки', update);
     transferReport.transferred.saved_albums = await saveLibraryItems(token, snapshot.saved_albums, 'Альбомы', update);
     transferReport.transferred.followed_artists = await saveLibraryItems(token, snapshot.followed_artists, 'Артисты', update);
 
     for (let index = 0; index < snapshot.playlists.length; index += 1) {
       const sourcePlaylist = snapshot.playlists[index];
-      $('progress-label').textContent = `Создаю плейлист ${index + 1} из ${snapshot.playlists.length}: ${sourcePlaylist.name}`;
-      const created = await createPlaylist(token, sourcePlaylist);
       const trackUris = sourcePlaylist.items.filter(Boolean);
-      const playlistResult = {
+      $('progress-label').textContent = `Проверяю копию плейлиста ${index + 1} из ${snapshot.playlists.length}: ${sourcePlaylist.name}`;
+      const existing = await findExistingPlaylistCopy(token, sourcePlaylist, targetPlaylists, destination.id);
+      let targetPlaylist = existing?.playlist;
+      let action = 'created';
+      let tracksAdded = 0;
+
+      if (existing?.needsReview) {
+        action = 'needs_review';
+      } else if (existing) {
+        const remaining = trackUris.slice(existing.targetUris.length);
+        if (remaining.length) {
+          action = 'resumed';
+          $('progress-label').textContent = `Продолжаю «${sourcePlaylist.name}»: добавляю ${remaining.length} треков`;
+          await addPlaylistTracks(token, targetPlaylist.id, remaining, (count) => {
+            tracksAdded = count;
+          });
+        } else {
+          action = 'already_complete';
+        }
+      } else {
+        $('progress-label').textContent = `Создаю плейлист ${index + 1} из ${snapshot.playlists.length}: ${sourcePlaylist.name}`;
+        targetPlaylist = await createPlaylist(token, sourcePlaylist);
+        targetPlaylists.push(targetPlaylist);
+        await addPlaylistTracks(token, targetPlaylist.id, trackUris, (count) => {
+          tracksAdded = count;
+        });
+      }
+
+      transferReport.transferred.playlists.push({
         source_name: sourcePlaylist.name,
-        target_name: created.name,
-        target_url: created.external_urls?.spotify || `https://open.spotify.com/playlist/${created.id}`,
-        tracks_copied: 0
-      };
-      transferReport.transferred.playlists.push(playlistResult);
-      await addPlaylistTracks(token, created.id, trackUris, (count, total) => {
-        $('progress-label').textContent = `Добавляю треки в «${sourcePlaylist.name}»: ${count} из ${total}`;
-        playlistResult.tracks_copied = count;
+        target_name: targetPlaylist.name,
+        target_url: targetPlaylist.external_urls?.spotify || `https://open.spotify.com/playlist/${targetPlaylist.id}`,
+        tracks_total: trackUris.length,
+        tracks_added: tracksAdded,
+        action,
+        matching_copies: existing?.matchCount || 0
       });
-      playlistResult.tracks_copied = trackUris.length;
     }
 
     transferReport.completed_at = new Date().toISOString();
@@ -504,7 +564,7 @@ function showResult(report) {
   const heading = document.createElement('strong');
   heading.textContent = report.errors.length ? 'Отчёт о частичном переносе' : 'Готово. Доступная музыкальная библиотека перенесена.';
   const summary = document.createElement('p');
-  summary.textContent = `${report.transferred.saved_tracks} треков · ${report.transferred.saved_albums} альбомов · ${report.transferred.followed_artists} артистов · ${report.transferred.playlists.length} плейлистов`;
+  summary.textContent = `${report.transferred.saved_tracks} лайкнутых треков обработано в «Любимых треках» · ${report.transferred.saved_albums} альбомов · ${report.transferred.followed_artists} артистов · ${report.transferred.playlists.length} плейлистов проверено`;
   box.append(heading, summary);
   report.transferred.playlists.forEach((playlist) => {
     const link = document.createElement('a');
@@ -512,7 +572,13 @@ function showResult(report) {
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.textContent = `Открыть «${playlist.target_name}» ↗`;
-    box.append(link, document.createElement('br'));
+    const status = document.createElement('p');
+    if (playlist.action === 'created') status.textContent = `Создана копия, добавлено ${playlist.tracks_added} из ${playlist.tracks_total} треков.`;
+    if (playlist.action === 'resumed') status.textContent = `Найдена незавершённая копия, добавлено ещё ${playlist.tracks_added} треков.`;
+    if (playlist.action === 'already_complete') status.textContent = 'Копия уже полная — повторно плейлист не создавал.';
+    if (playlist.action === 'needs_review') status.textContent = 'Плейлист ссылается на этот источник, но его состав изменён. Оставил без изменений, чтобы не плодить дубли.';
+    if (playlist.matching_copies > 1) status.textContent += ` Нашёл совпадения: ${playlist.matching_copies}. Использовал наиболее полную копию.`;
+    box.append(link, status);
   });
   if (report.errors.length) {
     const error = document.createElement('p');
