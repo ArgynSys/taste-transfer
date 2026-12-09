@@ -1,33 +1,34 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="index,follow">
-  <meta name="description" content="Политика конфиденциальности SpotiFlee: обработка Spotify-данных только в браузере пользователя.">
+  <meta name="description" content="SpotiFlee privacy policy: Spotify data is processed only in your browser.">
   <link rel="canonical" href="https://argynsys.github.io/taste-transfer/privacy.html">
   <link rel="stylesheet" href="styles.css">
-  <title>Конфиденциальность — SpotiFlee</title>
+  <title>Privacy — SpotiFlee</title>
 </head>
-<body>
-  <header class="topbar"><a class="wordmark" href="./"><img class="brand-icon" src="assets/favicon.svg" alt=""><span>SPOTIFLEE</span></a><a class="github-link" href="./">На главную</a></header>
+<body class="privacy-page">
+  <header class="topbar"><a class="wordmark" href="./"><img class="brand-icon" src="assets/favicon.svg" alt=""><span>SPOTIFLEE</span></a><div class="topbar-actions"><label class="language-label" for="language-select">Language</label><select id="language-select" aria-label="Choose language"><option value="en">English</option><option value="ru">Русский</option><option value="kk">Қазақша</option><option value="uk">Українська</option><option value="fr">Français</option><option value="hi">हिन्दी</option><option value="zh-Hans">中文</option></select><a class="github-link" href="./">Home</a></div></header>
   <main>
     <section class="hero" style="padding-bottom:44px">
-      <p class="eyebrow">КОНФИДЕНЦИАЛЬНОСТЬ</p>
-      <h1 style="font-size:clamp(45px,7vw,72px)">Твои данные<br><em>остаются твоими.</em></h1>
-      <p class="intro">SpotiFlee работает как статическая веб-страница в твоём браузере. Сервис не получает Spotify-токены и не отправляет данные библиотеки на свой сервер.</p>
+      <p class="eyebrow" data-privacy>PRIVACY</p>
+      <h1 style="font-size:clamp(45px,7vw,72px)"><span data-privacy>Your data</span><br><em data-privacy>stays yours.</em></h1>
+      <p class="intro" data-privacy>SpotiFlee runs as a static web page in your browser. The service does not receive Spotify tokens or send library data to its own server.</p>
     </section>
     <section class="workspace">
-      <h2>Что использует страница</h2>
-      <p style="margin-top:18px;color:var(--muted)">При входе в Spotify браузер получает временный access token. Скрипт держит его только в памяти вкладки и использует для запросов к Spotify Web API. Токен не записывается в local storage, cookies или на сервер проекта.</p>
-      <p style="color:var(--muted)">На время переключения со старого аккаунта на новый сокращённый снимок библиотеки хранится в session storage браузера. В нём остаются Spotify URI треков, альбомов и артистов, а также названия и состав собственных плейлистов. Снимок нужен, чтобы сохранить данные при переходе через страницу авторизации Spotify. Он очищается после успешного переноса, при нажатии «Очистить данные» или при закрытии вкладки.</p>
-      <p style="color:var(--muted)">Сайт не использует собственную аналитику, рекламу или трекеры. Шрифты хранятся в этом репозитории и загружаются с GitHub Pages; внешние запросы к сервисам шрифтов не выполняются. Авторизация и операции с библиотекой выполняются напрямую через Spotify. Их использование также регулируется условиями и настройками Spotify.</p>
-      <h2 style="margin-top:34px">Удаление данных и отзыв доступа</h2>
-      <p style="margin-top:18px;color:var(--muted)">Нажми «Очистить данные и начать заново» на главной странице или закрой вкладку, чтобы удалить временный снимок. Отозвать доступ приложения можно в настройках безопасности аккаунта Spotify.</p>
-      <p style="color:var(--muted)">Проект не просит пароль Spotify и не получает Client Secret. Введённый Client ID приложения сохраняется только в session storage, чтобы завершить OAuth после возврата на сайт.</p>
-      <p style="color:var(--dim);font-size:12px">Последнее обновление: 9 декабря 2026</p>
+      <h2 data-privacy>What the page uses</h2>
+      <p style="margin-top:18px;color:var(--muted)" data-privacy>When you sign in to Spotify, your browser receives a temporary access token. The script keeps it only in tab memory and uses it for Spotify Web API requests. The token is not saved to local storage, cookies, or the project server.</p>
+      <p style="color:var(--muted)" data-privacy>While switching from the old account to the new one, a reduced library snapshot is stored in browser session storage. It contains Spotify URIs for tracks, albums, and artists, plus names and contents of your own playlists. It preserves data across Spotify sign-in and is cleared after a successful transfer, when you choose “Clear data”, or when the tab closes.</p>
+      <p style="color:var(--muted)" data-privacy>The site has no first-party analytics, ads, or trackers. Fonts are stored in this repository and served by GitHub Pages; there are no external font-service requests. Sign-in and library operations go directly to Spotify and are also subject to Spotify terms and settings.</p>
+      <h2 style="margin-top:34px" data-privacy>Delete data and revoke access</h2>
+      <p style="margin-top:18px;color:var(--muted)" data-privacy>Choose “Clear data and start over” on the home page or close the tab to delete the temporary snapshot. You can revoke app access in your Spotify account security settings.</p>
+      <p style="color:var(--muted)" data-privacy>The project never asks for your Spotify password or Client Secret. Your app Client ID is kept only in session storage to finish OAuth after returning to the site.</p>
+      <p style="color:var(--dim);font-size:12px" data-privacy>Last updated: December 9, 2026</p>
     </section>
   </main>
-  <footer><span>Независимый open-source проект. Не связан со Spotify.</span><span><a href="./">Главная</a><a href="https://github.com/ArgynSys/taste-transfer" target="_blank" rel="noopener noreferrer">GitHub ↗</a></span></footer>
+  <footer><span>Independent open-source project. Not affiliated with Spotify.</span><span><a href="./">Home</a><a href="https://github.com/ArgynSys/taste-transfer" target="_blank" rel="noopener noreferrer">GitHub ↗</a></span></footer>
+  <script src="i18n.js" defer></script>
 </body>
 </html>

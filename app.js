@@ -50,7 +50,7 @@ function setStep(step) {
     card.classList.toggle('active', index + 1 === step);
     card.classList.toggle('done', index + 1 < step);
   });
-  $('step-count').textContent = `ШАГ ${String(step).padStart(2, '0')} / 03`;
+  $('step-count').textContent = `STEP ${String(step).padStart(2, '0')} / 03`;
 }
 
 function base64Url(bytes) {
@@ -71,12 +71,12 @@ async function beginLogin(role) {
   setError(transferError, '');
   const clientId = clientInput.value.trim();
   if (!clientId) {
-    setError(setupError, 'Вставь Client ID Spotify-приложения.');
+    setError(setupError, 'Enter your Spotify app Client ID.');
     clientInput.focus();
     return;
   }
   if (!window.isSecureContext) {
-    setError(setupError, 'Для OAuth нужен HTTPS. Открой сайт по адресу GitHub Pages или localhost.');
+    setError(setupError, 'OAuth requires HTTPS. Open the GitHub Pages site or localhost.');
     return;
   }
 
@@ -159,11 +159,11 @@ async function finishLogin(search = window.location.search) {
   }
 
   if (providerError) {
-    showAuthError(role, `Spotify не завершил авторизацию: ${providerError}.`);
+    showAuthError(role, `Spotify could not complete sign-in: ${providerError}.`);
     return;
   }
   if (!role || !expectedState || query.get('state') !== expectedState || !verifier || !clientId) {
-    showAuthError(role, 'Не удалось проверить авторизацию. Очисти данные и начни заново.');
+    showAuthError(role, 'Could not verify sign-in. Clear the data and start over.');
     return;
   }
 
@@ -181,7 +181,7 @@ async function finishLogin(search = window.location.search) {
     });
     const tokenData = await tokenResponse.json();
     if (!tokenResponse.ok || !tokenData.access_token) {
-      throw new Error(tokenData.error_description || tokenData.error || `Ошибка OAuth ${tokenResponse.status}`);
+      throw new Error(tokenData.error_description || tokenData.error || `OAuth error ${tokenResponse.status}`);
     }
     accessToken = tokenData.access_token;
     sessionStorage.removeItem('taste_transfer_verifier');
@@ -190,7 +190,7 @@ async function finishLogin(search = window.location.search) {
 
     activeAccount = await getJson('/me', accessToken);
     if (role === 'source') {
-      $('source-status').textContent = 'Читаю сохранённые треки, альбомы, подписки на артистов и собственные плейлисты…';
+      $('source-status').textContent = 'Reading saved tracks, albums, followed artists, and your playlists…';
       $('connect-source').disabled = true;
       const snapshot = await collectSource(accessToken, activeAccount);
       sourceSnapshot = snapshot;
@@ -200,10 +200,10 @@ async function finishLogin(search = window.location.search) {
       scrollToCard(sourceCard);
     } else {
       sourceSnapshot = readSourceSnapshot();
-      if (!sourceSnapshot) throw new Error('Снимок старого аккаунта не найден. Подключи источник ещё раз.');
+      if (!sourceSnapshot) throw new Error('Old account snapshot not found. Connect the source account again.');
       if (activeAccount.id === sourceSnapshot.profile.id) {
         accessToken = null;
-        throw new Error('Это тот же аккаунт, что и источник. Выйди из него в Spotify и подключи новый аккаунт.');
+        throw new Error('This is the same account as the source. Sign out of Spotify and connect the new account.');
       }
       renderReview(sourceSnapshot, activeAccount);
       setStep(3);
@@ -211,7 +211,7 @@ async function finishLogin(search = window.location.search) {
     }
   } catch (error) {
     accessToken = null;
-    showAuthError(role, error.message || 'Не удалось подключиться к Spotify.');
+    showAuthError(role, error.message || 'Could not connect to Spotify.');
   }
 }
 
@@ -257,7 +257,7 @@ async function fetchSpotify(url, token, options = {}) {
         detail = body.error?.message || body.error_description || '';
       } catch (_) { /* Response may not contain JSON. */ }
       const guidance = response.status === 403
-        ? ' В Personal Tier добавь этот Spotify-аккаунт в Users and Access; владелец приложения должен иметь Premium.'
+        ? ' In Personal Tier, add this Spotify account under Users and Access; the app owner needs Premium.'
         : '';
       throw new Error(`Spotify API ${response.status}${detail ? `: ${detail}` : ''}${guidance}`);
     }
@@ -317,11 +317,11 @@ async function collectSource(token, profile) {
   for (let i = 0; i < allPlaylists.length; i += 1) {
     const playlist = allPlaylists[i];
     if (!playlist?.id || playlist.owner?.id !== profile.id || playlist.collaborative) continue;
-    setProgress(i + 1, allPlaylists.length, `Читаю плейлисты: ${i + 1} из ${allPlaylists.length}`);
+    setProgress(i + 1, allPlaylists.length, `Reading playlists: ${i + 1} of ${allPlaylists.length}`);
     const items = await collectPlaylistItems(playlist.id, token);
     playlists.push({
       id: playlist.id,
-      name: playlist.name || 'Без названия',
+      name: playlist.name || 'Untitled',
       description: playlist.description || '',
       public: Boolean(playlist.public),
       url: playlist.external_urls?.spotify || `https://open.spotify.com/playlist/${playlist.id}`,
@@ -364,7 +364,7 @@ function stat(value, label) {
 }
 
 function renderSource(snapshot) {
-  $('source-status').textContent = 'Вот что нашлось в старом аккаунте.';
+  $('source-status').textContent = 'Here’s what I found in the old account.';
   const accountBox = $('source-account');
   accountBox.replaceChildren();
   const label = document.createElement('strong');
@@ -376,11 +376,11 @@ function renderSource(snapshot) {
 
   const stats = $('source-stats');
   stats.replaceChildren(
-    stat(snapshot.saved_tracks.length, 'сохранённых треков'),
-    stat(snapshot.saved_albums.length, 'сохранённых альбомов'),
-    stat(snapshot.followed_artists.length, 'подписок на артистов'),
-    stat(snapshot.playlists.length, 'собственных плейлистов'),
-    stat(snapshot.playlists.reduce((sum, playlist) => sum + playlist.items.filter(Boolean).length, 0), 'треков в плейлистах')
+    stat(snapshot.saved_tracks.length, 'saved tracks'),
+    stat(snapshot.saved_albums.length, 'saved albums'),
+    stat(snapshot.followed_artists.length, 'followed artists'),
+    stat(snapshot.playlists.length, 'your playlists'),
+    stat(snapshot.playlists.reduce((sum, playlist) => sum + playlist.items.filter(Boolean).length, 0), 'tracks in playlists')
   );
   stats.hidden = false;
   $('connect-target').disabled = false;
@@ -390,19 +390,19 @@ function renderSource(snapshot) {
 function renderReview(snapshot, destination) {
   const comparison = $('account-compare');
   comparison.replaceChildren();
-  comparison.append(accountCell('СТАРЫЙ АККАУНТ', snapshot.profile.name, snapshot.profile.id));
+  comparison.append(accountCell('OLD ACCOUNT', snapshot.profile.name, snapshot.profile.id));
   const arrow = document.createElement('span');
   arrow.textContent = '→';
   comparison.append(arrow);
-  comparison.append(accountCell('НОВЫЙ АККАУНТ', destination.display_name || destination.id, destination.id));
+  comparison.append(accountCell('NEW ACCOUNT', destination.display_name || destination.id, destination.id));
   comparison.hidden = false;
 
   const summary = $('transfer-summary');
   summary.replaceChildren(
-    stat(snapshot.saved_tracks.length, 'треков в библиотеку'),
-    stat(snapshot.saved_albums.length, 'альбомов в библиотеку'),
-    stat(snapshot.followed_artists.length, 'артистов'),
-    stat(snapshot.playlists.length, 'приватных копий плейлистов')
+    stat(snapshot.saved_tracks.length, 'tracks to library'),
+    stat(snapshot.saved_albums.length, 'albums to library'),
+    stat(snapshot.followed_artists.length, 'artists'),
+    stat(snapshot.playlists.length, 'private playlist copies')
   );
   summary.hidden = false;
   $('start-transfer').disabled = false;
@@ -510,11 +510,11 @@ async function runTransfer() {
   const destination = activeAccount;
   const snapshot = readSourceSnapshot();
   if (!token || !destination || !snapshot) {
-    setError(transferError, 'Сессия истекла. Подключи новый аккаунт ещё раз.');
+    setError(transferError, 'Session expired. Connect the new account again.');
     return;
   }
   if (destination.id === snapshot.profile.id) {
-    setError(transferError, 'Старый и новый аккаунты совпадают. Подключи другой аккаунт.');
+    setError(transferError, 'The old and new accounts are the same. Connect a different account.');
     return;
   }
 
@@ -553,7 +553,7 @@ async function runTransfer() {
     for (let index = 0; index < snapshot.playlists.length; index += 1) {
       const sourcePlaylist = snapshot.playlists[index];
       const trackUris = sourcePlaylist.items.filter(Boolean);
-      $('progress-label').textContent = `Проверяю копию плейлиста ${index + 1} из ${snapshot.playlists.length}: ${sourcePlaylist.name}`;
+      $('progress-label').textContent = `Checking playlist copy ${index + 1} of ${snapshot.playlists.length}: ${sourcePlaylist.name}`;
       const existing = await findExistingPlaylistCopy(token, sourcePlaylist, targetPlaylists, destination.id);
       let targetPlaylist = existing?.playlist;
       let action = 'created';
@@ -565,7 +565,7 @@ async function runTransfer() {
         const remaining = trackUris.slice(existing.targetUris.length);
         if (remaining.length) {
           action = 'resumed';
-          $('progress-label').textContent = `Продолжаю «${sourcePlaylist.name}»: добавляю ${remaining.length} треков`;
+          $('progress-label').textContent = `Resuming “${sourcePlaylist.name}”: adding ${remaining.length} tracks`;
           await addPlaylistTracks(token, targetPlaylist.id, remaining, (count) => {
             tracksAdded = count;
           });
@@ -573,7 +573,7 @@ async function runTransfer() {
           action = 'already_complete';
         }
       } else {
-        $('progress-label').textContent = `Создаю плейлист ${index + 1} из ${snapshot.playlists.length}: ${sourcePlaylist.name}`;
+        $('progress-label').textContent = `Creating playlist ${index + 1} of ${snapshot.playlists.length}: ${sourcePlaylist.name}`;
         targetPlaylist = await createPlaylist(token, sourcePlaylist);
         targetPlaylists.push(targetPlaylist);
         await addPlaylistTracks(token, targetPlaylist.id, trackUris, (count) => {
@@ -594,7 +594,7 @@ async function runTransfer() {
 
     transferReport.completed_at = new Date().toISOString();
     $('progress-fill').style.width = '100%';
-    $('progress-label').textContent = 'Перенос завершён.';
+    $('progress-label').textContent = 'Transfer complete.';
     accessToken = null;
     sessionStorage.removeItem('taste_transfer_source');
     sourceSnapshot = null;
@@ -602,9 +602,9 @@ async function runTransfer() {
   } catch (error) {
     transferReport.errors.push(error.message || String(error));
     transferReport.completed_at = new Date().toISOString();
-    $('progress-label').textContent = 'Перенос остановился на ошибке. Часть данных могла уже скопироваться.';
+    $('progress-label').textContent = 'Transfer stopped due to an error. Some data may already have been copied.';
     showResult(transferReport);
-    setError(transferError, error.message || 'Spotify остановил перенос. Проверь доступ приложения и повтори попытку.');
+    setError(transferError, error.message || 'Spotify stopped the transfer. Check app access and try again.');
   }
 }
 
@@ -612,22 +612,22 @@ function showResult(report) {
   const box = $('result-box');
   box.replaceChildren();
   const heading = document.createElement('strong');
-  heading.textContent = report.errors.length ? 'Отчёт о частичном переносе' : 'Готово. Доступная музыкальная библиотека перенесена.';
+  heading.textContent = report.errors.length ? 'Partial transfer report' : 'Done. Available music library transferred.';
   const summary = document.createElement('p');
-  summary.textContent = `${report.transferred.saved_tracks} лайкнутых треков обработано в «Любимых треках» · ${report.transferred.saved_albums} альбомов · ${report.transferred.followed_artists} артистов · ${report.transferred.playlists.length} плейлистов проверено`;
+  summary.textContent = `${report.transferred.saved_tracks} лайкнутых треков обработано в «Любимых треках» · ${report.transferred.saved_albums} альбомов · ${report.transferred.followed_artists} artists · ${report.transferred.playlists.length} плейлистов проверено`;
   box.append(heading, summary);
   report.transferred.playlists.forEach((playlist) => {
     const link = document.createElement('a');
     link.href = playlist.target_url;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    link.textContent = `Открыть «${playlist.target_name}» ↗`;
+    link.textContent = `Open “${playlist.target_name}” ↗`;
     const status = document.createElement('p');
-    if (playlist.action === 'created') status.textContent = `Создана копия, добавлено ${playlist.tracks_added} из ${playlist.tracks_total} треков.`;
-    if (playlist.action === 'resumed') status.textContent = `Найдена незавершённая копия, добавлено ещё ${playlist.tracks_added} треков.`;
-    if (playlist.action === 'already_complete') status.textContent = 'Копия уже полная — повторно плейлист не создавал.';
-    if (playlist.action === 'needs_review') status.textContent = 'Плейлист ссылается на этот источник, но его состав изменён. Оставил без изменений, чтобы не плодить дубли.';
-    if (playlist.matching_copies > 1) status.textContent += ` Нашёл совпадения: ${playlist.matching_copies}. Использовал наиболее полную копию.`;
+    if (playlist.action === 'created') status.textContent = `Copy created; added ${playlist.tracks_added} of ${playlist.tracks_total} tracks.`;
+    if (playlist.action === 'resumed') status.textContent = `Found an incomplete copy; added ${playlist.tracks_added} more tracks.`;
+    if (playlist.action === 'already_complete') status.textContent = 'Copy is complete; no duplicate playlist was created.';
+    if (playlist.action === 'needs_review') status.textContent = 'This playlist matches the source, but its contents were changed. It was left untouched to avoid duplicates.';
+    if (playlist.matching_copies > 1) status.textContent += ` Found ${playlist.matching_copies} matches. Used the most complete copy.`;
     box.append(link, status);
   });
   if (report.errors.length) {
@@ -657,7 +657,7 @@ function clearAll() {
   $('transfer-summary').hidden = true;
   $('progress-wrap').hidden = true;
   $('result-box').hidden = true;
-  $('source-status').textContent = 'После входа покажу, что удалось прочитать.';
+  $('source-status').textContent = 'After sign-in, I’ll show what I could read.';
   setError(setupError, '');
   setError(sourceError, '');
   setError(transferError, '');
@@ -668,8 +668,8 @@ function clearAll() {
 $('copy-redirect').addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(redirectInput.value);
-    $('copy-redirect').textContent = 'Скопировано';
-    window.setTimeout(() => { $('copy-redirect').textContent = 'Копировать'; }, 1500);
+    $('copy-redirect').textContent = 'Copied';
+    window.setTimeout(() => { $('copy-redirect').textContent = 'Copy'; }, 1500);
   } catch (_) {
     redirectInput.select();
     document.execCommand('copy');
@@ -698,5 +698,5 @@ async function init() {
 }
 
 init().catch((error) => {
-  setError(setupError, error.message || 'Не получилось открыть приложение.');
+  setError(setupError, error.message || 'Could not open the app.');
 });
