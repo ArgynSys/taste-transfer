@@ -55,7 +55,7 @@ python3 -m http.server 8000
 - Access token находится в памяти вкладки и не записывается на диск.
 - Сокращённый снимок библиотеки временно лежит в `sessionStorage`, чтобы пережить переход к странице авторизации и обратно.
 - После успешного переноса снимок удаляется. Кнопка «Очистить данные» удаляет снимок и временную настройку Client ID.
-- Запросы идут из браузера напрямую к Spotify. У проекта нет API-сервера, базы данных, аналитики и рекламных скриптов.
+- Запросы идут из браузера напрямую к Spotify. У проекта нет API-сервера, базы данных, аналитики и рекламных скриптов. Шрифты лежат в репозитории, поэтому страница не обращается к Google Fonts.
 - Перенос добавляет данные в целевой аккаунт. Он не удаляет ничего из исходного аккаунта и не отменяет подписки.
 
 Если запрос завершится ошибкой в середине работы, Spotify может уже сохранить часть изменений. Повторный запуск безопасен для библиотеки; плейлисты могут получить повторные копии.
@@ -84,7 +84,7 @@ To run it, create a Spotify Developer app, enter its Client ID on the page, and 
 
 For GitHub Pages, publish the repository root from the `main` branch. Update the canonical URLs and sitemap if the repository owner or name changes. Metadata, Open Graph tags, JSON-LD, `robots.txt`, and `sitemap.xml` are included for search engines. Indexing is not guaranteed.
 
-The access token stays in browser memory. A compact snapshot is held in `sessionStorage` only while the account switch is in progress. Nothing is sent to a project server. Spotify's policy allows transfer of a user's personal data and metadata for their own playlists; the project stays within that scope.
+The access token stays in browser memory. A compact snapshot is held in `sessionStorage` only while the account switch is in progress. Nothing is sent to a project server. Fonts are self-hosted; the page does not request Google Fonts. Spotify's policy allows transfer of a user's personal data and metadata for their own playlists; the project stays within that scope.
 
 YouTube Music, Deezer, and SoundCloud are not connected yet. Each needs a separate review of its supported API and account permissions before it is added.
 
