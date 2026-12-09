@@ -60,6 +60,7 @@
           <p>Нужен Client ID из Spotify Developer Dashboard. Это публичный идентификатор приложения, не пароль и не секретный ключ.</p>
           <label for="client-id">Spotify Client ID</label>
           <input id="client-id" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="Вставь Client ID своего приложения">
+          <p class="field-help">У проекта пока нет общего OAuth-приложения Spotify. Для запуска используй Client ID своего приложения: так твой идентификатор не хранится в коде сайта. В Development Mode владелец приложения должен иметь Premium, а к самому приложению можно подключить не больше пяти аккаунтов.</p>
           <label for="redirect-uri">Redirect URI для Spotify-приложения</label>
           <div class="copy-field">
             <input id="redirect-uri" type="text" readonly aria-describedby="redirect-help">
