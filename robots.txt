@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://argynsys.github.io/taste-transfer/sitemap.xml

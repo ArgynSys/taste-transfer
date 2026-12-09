@@ -1,0 +1,577 @@
+/*
+ * Taste Transfer
+ * Browser-only Spotify account migration. No server, analytics, or token storage.
+ */
+
+const SPOTIFY_AUTH = 'https://accounts.spotify.com/authorize';
+const SPOTIFY_TOKEN = 'https://accounts.spotify.com/api/token';
+const SPOTIFY_API = 'https://api.spotify.com/v1';
+const SOURCE_SCOPES = [
+  'user-read-private',
+  'user-library-read',
+  'user-follow-read',
+  'playlist-read-private'
+];
+const TARGET_SCOPES = [
+  'user-read-private',
+  'user-library-modify',
+  'user-follow-modify',
+  'playlist-modify-private'
+];
+
+const $ = (id) => document.getElementById(id);
+const clientInput = $('client-id');
+const redirectInput = $('redirect-uri');
+const sourceCard = $('source-card');
+const reviewCard = $('review-card');
+const setupError = $('setup-error');
+const sourceError = $('source-error');
+const transferError = $('transfer-error');
+let accessToken = null;
+let activeAccount = null;
+let sourceSnapshot = null;
+let transferReport = null;
+
+redirectInput.value = window.location.origin + window.location.pathname;
+
+function setError(element, message) {
+  element.textContent = message;
+  element.hidden = !message;
+}
+
+function setStep(step) {
+  const cards = [$('setup-card'), sourceCard, reviewCard];
+  cards.forEach((card, index) => {
+    card.classList.toggle('active', index + 1 === step);
+    card.classList.toggle('done', index + 1 < step);
+  });
+  $('step-count').textContent = `ШАГ ${String(step).padStart(2, '0')} / 03`;
+}
+
+function base64Url(bytes) {
+  let binary = '';
+  bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+async function makeCodeChallenge(verifier) {
+  const data = new TextEncoder().encode(verifier);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return base64Url(new Uint8Array(digest));
+}
+
+async function beginLogin(role) {
+  setError(setupError, '');
+  setError(sourceError, '');
+  setError(transferError, '');
+  const clientId = clientInput.value.trim();
+  if (!clientId) {
+    setError(setupError, 'Вставь Client ID Spotify-приложения.');
+    clientInput.focus();
+    return;
+  }
+  if (!window.isSecureContext) {
+    setError(setupError, 'Для OAuth нужен HTTPS. Открой сайт по адресу GitHub Pages или localhost.');
+    return;
+  }
+
+  const verifier = base64Url(crypto.getRandomValues(new Uint8Array(64)));
+  const challenge = await makeCodeChallenge(verifier);
+  const state = base64Url(crypto.getRandomValues(new Uint8Array(24)));
+  sessionStorage.setItem('taste_transfer_client_id', clientId);
+  sessionStorage.setItem('taste_transfer_redirect_uri', redirectInput.value);
+  sessionStorage.setItem('taste_transfer_verifier', verifier);
+  sessionStorage.setItem('taste_transfer_state', state);
+  sessionStorage.setItem('taste_transfer_role', role);
+
+  const query = new URLSearchParams({
+    client_id: clientId,
+    response_type: 'code',
+    redirect_uri: redirectInput.value,
+    scope: (role === 'source' ? SOURCE_SCOPES : TARGET_SCOPES).join(' '),
+    state,
+    code_challenge_method: 'S256',
+    code_challenge: challenge,
+    show_dialog: 'true'
+  });
+  window.location.assign(`${SPOTIFY_AUTH}?${query.toString()}`);
+}
+
+async function finishLogin() {
+  const query = new URLSearchParams(window.location.search);
+  const code = query.get('code');
+  const providerError = query.get('error');
+  if (!code && !providerError) return;
+
+  const role = sessionStorage.getItem('taste_transfer_role');
+  const expectedState = sessionStorage.getItem('taste_transfer_state');
+  const verifier = sessionStorage.getItem('taste_transfer_verifier');
+  const redirectUri = sessionStorage.getItem('taste_transfer_redirect_uri');
+  const clientId = sessionStorage.getItem('taste_transfer_client_id');
+  window.history.replaceState({}, document.title, redirectUri || window.location.pathname);
+
+  if (providerError) {
+    showAuthError(role, `Spotify не завершил авторизацию: ${providerError}.`);
+    return;
+  }
+  if (!role || !expectedState || query.get('state') !== expectedState || !verifier || !clientId) {
+    showAuthError(role, 'Не удалось проверить авторизацию. Очисти данные и начни заново.');
+    return;
+  }
+
+  try {
+    const tokenResponse = await fetch(SPOTIFY_TOKEN, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        client_id: clientId,
+        grant_type: 'authorization_code',
+        code,
+        redirect_uri: redirectUri,
+        code_verifier: verifier
+      })
+    });
+    const tokenData = await tokenResponse.json();
+    if (!tokenResponse.ok || !tokenData.access_token) {
+      throw new Error(tokenData.error_description || tokenData.error || `Ошибка OAuth ${tokenResponse.status}`);
+    }
+    accessToken = tokenData.access_token;
+    sessionStorage.removeItem('taste_transfer_verifier');
+    sessionStorage.removeItem('taste_transfer_state');
+    sessionStorage.removeItem('taste_transfer_role');
+
+    activeAccount = await getJson('/me', accessToken);
+    if (role === 'source') {
+      $('source-status').textContent = 'Читаю сохранённые треки, альбомы, подписки на артистов и собственные плейлисты…';
+      $('connect-source').disabled = true;
+      const snapshot = await collectSource(accessToken, activeAccount);
+      sourceSnapshot = snapshot;
+      sessionStorage.setItem('taste_transfer_source', JSON.stringify(snapshot));
+      renderSource(snapshot);
+      setStep(2);
+      scrollToCard(sourceCard);
+    } else {
+      sourceSnapshot = readSourceSnapshot();
+      if (!sourceSnapshot) throw new Error('Снимок старого аккаунта не найден. Подключи источник ещё раз.');
+      if (activeAccount.id === sourceSnapshot.profile.id) {
+        accessToken = null;
+        throw new Error('Это тот же аккаунт, что и источник. Выйди из него в Spotify и подключи новый аккаунт.');
+      }
+      renderReview(sourceSnapshot, activeAccount);
+      setStep(3);
+      scrollToCard(reviewCard);
+    }
+  } catch (error) {
+    accessToken = null;
+    showAuthError(role, error.message || 'Не удалось подключиться к Spotify.');
+  }
+}
+
+function showAuthError(role, message) {
+  if (role === 'target') {
+    setError(transferError, message);
+    setStep(3);
+    scrollToCard(reviewCard);
+  } else {
+    setError(sourceError, message);
+    setStep(1);
+    $('connect-source').disabled = false;
+  }
+}
+
+async function fetchSpotify(url, token, options = {}) {
+  let attempt = 0;
+  while (true) {
+    const response = await fetch(url.startsWith('http') ? url : `${SPOTIFY_API}${url}`, {
+      ...options,
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`,
+        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(options.headers || {})
+      }
+    });
+    if (response.status === 429 && attempt < 5) {
+      const seconds = Number(response.headers.get('Retry-After') || 5);
+      await new Promise((resolve) => window.setTimeout(resolve, Math.min(seconds, 60) * 1000));
+      attempt += 1;
+      continue;
+    }
+    if (response.status >= 500 && attempt < 4) {
+      await new Promise((resolve) => window.setTimeout(resolve, Math.min(2 ** attempt, 16) * 1000));
+      attempt += 1;
+      continue;
+    }
+    if (!response.ok) {
+      let detail = '';
+      try {
+        const body = await response.json();
+        detail = body.error?.message || body.error_description || '';
+      } catch (_) { /* Response may not contain JSON. */ }
+      throw new Error(`Spotify API ${response.status}${detail ? `: ${detail}` : ''}`);
+    }
+    if (response.status === 204) return null;
+    return response.json();
+  }
+}
+
+async function getJson(path, token) {
+  return fetchSpotify(path, token);
+}
+
+async function getAllPages(path, token) {
+  let url = path;
+  const all = [];
+  while (url) {
+    const page = await getJson(url, token);
+    if (Array.isArray(page.items)) all.push(...page.items);
+    url = page.next;
+  }
+  return all;
+}
+
+function getUri(item, property) {
+  const object = item && item[property];
+  return object && typeof object.uri === 'string' ? object.uri : null;
+}
+
+async function getFollowedArtists(token) {
+  let url = `${SPOTIFY_API}/me/following?type=artist&limit=50`;
+  const artists = [];
+  while (url) {
+    const page = await fetchSpotify(url, token);
+    const section = page.artists || {};
+    artists.push(...(section.items || []));
+    url = section.next;
+  }
+  return artists;
+}
+
+async function collectPlaylistItems(playlistId, token) {
+  const entries = await getAllPages(`/playlists/${encodeURIComponent(playlistId)}/items?limit=100`, token);
+  return entries.map((entry) => {
+    const item = entry?.item || entry?.track;
+    if (!item || item.is_local || item.type !== 'track' || !item.uri) return null;
+    return item.uri;
+  });
+}
+
+async function collectSource(token, profile) {
+  const savedTracks = await getAllPages('/me/tracks?limit=50', token);
+  const savedAlbums = await getAllPages('/me/albums?limit=50', token);
+  const followedArtists = await getFollowedArtists(token);
+  const allPlaylists = await getAllPages('/me/playlists?limit=50', token);
+  const playlists = [];
+
+  for (let i = 0; i < allPlaylists.length; i += 1) {
+    const playlist = allPlaylists[i];
+    if (!playlist?.id || playlist.owner?.id !== profile.id || playlist.collaborative) continue;
+    setProgress(i + 1, allPlaylists.length, `Читаю плейлисты: ${i + 1} из ${allPlaylists.length}`);
+    const items = await collectPlaylistItems(playlist.id, token);
+    playlists.push({
+      id: playlist.id,
+      name: playlist.name || 'Без названия',
+      description: playlist.description || '',
+      public: Boolean(playlist.public),
+      url: playlist.external_urls?.spotify || `https://open.spotify.com/playlist/${playlist.id}`,
+      items
+    });
+  }
+  $('progress-wrap').hidden = true;
+
+  return {
+    profile: { id: profile.id, name: profile.display_name || profile.id },
+    saved_tracks: [...new Set(savedTracks.map((item) => getUri(item, 'track')).filter(Boolean))],
+    saved_albums: [...new Set(savedAlbums.map((item) => getUri(item, 'album')).filter(Boolean))],
+    followed_artists: [...new Set(followedArtists.map((artist) => artist?.uri).filter(Boolean))],
+    playlists,
+    collected_at: new Date().toISOString()
+  };
+}
+
+function readSourceSnapshot() {
+  if (sourceSnapshot) return sourceSnapshot;
+  try {
+    sourceSnapshot = JSON.parse(sessionStorage.getItem('taste_transfer_source') || 'null');
+    return sourceSnapshot;
+  } catch (_) {
+    return null;
+  }
+}
+
+function stat(value, label) {
+  const item = document.createElement('div');
+  item.className = 'stat';
+  const number = document.createElement('span');
+  number.className = 'stat-value';
+  number.textContent = String(value);
+  const caption = document.createElement('span');
+  caption.className = 'stat-label';
+  caption.textContent = label;
+  item.append(number, caption);
+  return item;
+}
+
+function renderSource(snapshot) {
+  $('source-status').textContent = 'Вот что нашлось в старом аккаунте.';
+  const accountBox = $('source-account');
+  accountBox.replaceChildren();
+  const label = document.createElement('strong');
+  label.textContent = snapshot.profile.name;
+  const id = document.createElement('span');
+  id.textContent = ` · Spotify ID ${snapshot.profile.id}`;
+  accountBox.append(label, id);
+  accountBox.hidden = false;
+
+  const stats = $('source-stats');
+  stats.replaceChildren(
+    stat(snapshot.saved_tracks.length, 'сохранённых треков'),
+    stat(snapshot.saved_albums.length, 'сохранённых альбомов'),
+    stat(snapshot.followed_artists.length, 'подписок на артистов'),
+    stat(snapshot.playlists.length, 'собственных плейлистов'),
+    stat(snapshot.playlists.reduce((sum, playlist) => sum + playlist.items.filter(Boolean).length, 0), 'треков в плейлистах')
+  );
+  stats.hidden = false;
+  $('connect-target').disabled = false;
+  setStep(2);
+}
+
+function renderReview(snapshot, destination) {
+  const comparison = $('account-compare');
+  comparison.replaceChildren();
+  comparison.append(accountCell('СТАРЫЙ АККАУНТ', snapshot.profile.name, snapshot.profile.id));
+  const arrow = document.createElement('span');
+  arrow.textContent = '→';
+  comparison.append(arrow);
+  comparison.append(accountCell('НОВЫЙ АККАУНТ', destination.display_name || destination.id, destination.id));
+  comparison.hidden = false;
+
+  const summary = $('transfer-summary');
+  summary.replaceChildren(
+    stat(snapshot.saved_tracks.length, 'треков в библиотеку'),
+    stat(snapshot.saved_albums.length, 'альбомов в библиотеку'),
+    stat(snapshot.followed_artists.length, 'артистов'),
+    stat(snapshot.playlists.length, 'приватных копий плейлистов')
+  );
+  summary.hidden = false;
+  $('start-transfer').disabled = false;
+}
+
+function accountCell(label, name, id) {
+  const cell = document.createElement('div');
+  const heading = document.createElement('span');
+  heading.textContent = `${label} · `;
+  const accountName = document.createElement('strong');
+  accountName.textContent = name;
+  const accountId = document.createElement('div');
+  accountId.className = 'field-help';
+  accountId.textContent = `Spotify ID ${id}`;
+  cell.append(heading, accountName, accountId);
+  return cell;
+}
+
+function setProgress(value, max, label) {
+  $('progress-wrap').hidden = false;
+  $('progress-fill').style.width = `${max ? Math.min(100, (value / max) * 100) : 0}%`;
+  $('progress-label').textContent = label;
+}
+
+function scrollToCard(card) {
+  window.setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+}
+
+function chunks(items, size) {
+  const result = [];
+  for (let index = 0; index < items.length; index += size) result.push(items.slice(index, index + size));
+  return result;
+}
+
+async function saveLibraryItems(token, uris, type, progress) {
+  const unique = [...new Set(uris)];
+  const batches = chunks(unique, 40);
+  for (let index = 0; index < batches.length; index += 1) {
+    const query = new URLSearchParams({ uris: batches[index].join(',') });
+    await fetchSpotify(`/me/library?${query}`, token, { method: 'PUT' });
+    progress(type, Math.min((index + 1) * 40, unique.length), unique.length);
+  }
+  return unique.length;
+}
+
+async function createPlaylist(token, playlist) {
+  const descriptionParts = [playlist.description, `Перенесено из старого аккаунта через Taste Transfer. Источник: ${playlist.url}`].filter(Boolean);
+  return fetchSpotify('/me/playlists', token, {
+    method: 'POST',
+    body: JSON.stringify({
+      name: `${playlist.name} (копия)`.slice(0, 100),
+      description: descriptionParts.join(' ').slice(0, 300),
+      public: false,
+      collaborative: false
+    })
+  });
+}
+
+async function addPlaylistTracks(token, playlistId, uris, progress) {
+  const batches = chunks(uris.filter(Boolean), 100);
+  for (let index = 0; index < batches.length; index += 1) {
+    await fetchSpotify(`/playlists/${encodeURIComponent(playlistId)}/items`, token, {
+      method: 'POST',
+      body: JSON.stringify({ uris: batches[index] })
+    });
+      progress(Math.min((index + 1) * 100, uris.length), uris.length);
+  }
+}
+
+async function runTransfer() {
+  setError(transferError, '');
+  const token = accessToken;
+  const destination = activeAccount;
+  const snapshot = readSourceSnapshot();
+  if (!token || !destination || !snapshot) {
+    setError(transferError, 'Сессия истекла. Подключи новый аккаунт ещё раз.');
+    return;
+  }
+  if (destination.id === snapshot.profile.id) {
+    setError(transferError, 'Старый и новый аккаунты совпадают. Подключи другой аккаунт.');
+    return;
+  }
+
+  $('start-transfer').disabled = true;
+  $('progress-wrap').hidden = false;
+  $('progress-fill').style.width = '0%';
+  const resultBox = $('result-box');
+  resultBox.hidden = true;
+  transferReport = {
+    app: 'Taste Transfer',
+    completed_at: null,
+    source_account: snapshot.profile,
+    target_account: { id: destination.id, name: destination.display_name || destination.id },
+    transferred: { saved_tracks: 0, saved_albums: 0, followed_artists: 0, playlists: [] },
+    errors: []
+  };
+
+  try {
+    const totals = snapshot.saved_tracks.length + snapshot.saved_albums.length + snapshot.followed_artists.length + snapshot.playlists.length;
+    let done = 0;
+    const update = (label, count, total) => {
+      done += count === total ? 1 : 0;
+      const fraction = totals ? Math.min(94, (done / (snapshot.playlists.length + 4)) * 94) : 90;
+      $('progress-fill').style.width = `${fraction}%`;
+      $('progress-label').textContent = `${label}${total > 0 ? `: ${count} из ${total}` : ''}`;
+    };
+
+    transferReport.transferred.saved_tracks = await saveLibraryItems(token, snapshot.saved_tracks, 'Треки', update);
+    transferReport.transferred.saved_albums = await saveLibraryItems(token, snapshot.saved_albums, 'Альбомы', update);
+    transferReport.transferred.followed_artists = await saveLibraryItems(token, snapshot.followed_artists, 'Артисты', update);
+
+    for (let index = 0; index < snapshot.playlists.length; index += 1) {
+      const sourcePlaylist = snapshot.playlists[index];
+      $('progress-label').textContent = `Создаю плейлист ${index + 1} из ${snapshot.playlists.length}: ${sourcePlaylist.name}`;
+      const created = await createPlaylist(token, sourcePlaylist);
+      const trackUris = sourcePlaylist.items.filter(Boolean);
+      const playlistResult = {
+        source_name: sourcePlaylist.name,
+        target_name: created.name,
+        target_url: created.external_urls?.spotify || `https://open.spotify.com/playlist/${created.id}`,
+        tracks_copied: 0
+      };
+      transferReport.transferred.playlists.push(playlistResult);
+      await addPlaylistTracks(token, created.id, trackUris, (count, total) => {
+        $('progress-label').textContent = `Добавляю треки в «${sourcePlaylist.name}»: ${count} из ${total}`;
+        playlistResult.tracks_copied = count;
+      });
+      playlistResult.tracks_copied = trackUris.length;
+    }
+
+    transferReport.completed_at = new Date().toISOString();
+    $('progress-fill').style.width = '100%';
+    $('progress-label').textContent = 'Перенос завершён.';
+    accessToken = null;
+    sessionStorage.removeItem('taste_transfer_source');
+    sourceSnapshot = null;
+    showResult(transferReport);
+  } catch (error) {
+    transferReport.errors.push(error.message || String(error));
+    transferReport.completed_at = new Date().toISOString();
+    $('progress-label').textContent = 'Перенос остановился на ошибке. Часть данных могла уже скопироваться.';
+    showResult(transferReport);
+    setError(transferError, error.message || 'Spotify остановил перенос. Проверь доступ приложения и повтори попытку.');
+  }
+}
+
+function showResult(report) {
+  const box = $('result-box');
+  box.replaceChildren();
+  const heading = document.createElement('strong');
+  heading.textContent = report.errors.length ? 'Отчёт о частичном переносе' : 'Готово. Доступная музыкальная библиотека перенесена.';
+  const summary = document.createElement('p');
+  summary.textContent = `${report.transferred.saved_tracks} треков · ${report.transferred.saved_albums} альбомов · ${report.transferred.followed_artists} артистов · ${report.transferred.playlists.length} плейлистов`;
+  box.append(heading, summary);
+  report.transferred.playlists.forEach((playlist) => {
+    const link = document.createElement('a');
+    link.href = playlist.target_url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = `Открыть «${playlist.target_name}» ↗`;
+    box.append(link, document.createElement('br'));
+  });
+  if (report.errors.length) {
+    const error = document.createElement('p');
+    error.textContent = report.errors.join('; ');
+    box.append(error);
+  }
+  box.hidden = false;
+}
+
+function clearAll() {
+  accessToken = null;
+  activeAccount = null;
+  sourceSnapshot = null;
+  transferReport = null;
+  [
+    'taste_transfer_client_id', 'taste_transfer_redirect_uri',
+    'taste_transfer_verifier', 'taste_transfer_state',
+    'taste_transfer_role', 'taste_transfer_source'
+  ].forEach((key) => sessionStorage.removeItem(key));
+  $('connect-source').disabled = false;
+  $('connect-target').disabled = true;
+  $('start-transfer').disabled = true;
+  $('source-account').hidden = true;
+  $('source-stats').hidden = true;
+  $('account-compare').hidden = true;
+  $('transfer-summary').hidden = true;
+  $('progress-wrap').hidden = true;
+  $('result-box').hidden = true;
+  $('source-status').textContent = 'После входа покажу, что удалось прочитать.';
+  setError(setupError, '');
+  setError(sourceError, '');
+  setError(transferError, '');
+  setStep(1);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+$('copy-redirect').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(redirectInput.value);
+    $('copy-redirect').textContent = 'Скопировано';
+    window.setTimeout(() => { $('copy-redirect').textContent = 'Копировать'; }, 1500);
+  } catch (_) {
+    redirectInput.select();
+    document.execCommand('copy');
+  }
+});
+$('connect-source').addEventListener('click', () => beginLogin('source'));
+$('connect-target').addEventListener('click', () => beginLogin('target'));
+$('start-transfer').addEventListener('click', runTransfer);
+$('clear-data').addEventListener('click', clearAll);
+
+async function init() {
+  const storedClientId = sessionStorage.getItem('taste_transfer_client_id');
+  if (storedClientId) clientInput.value = storedClientId;
+  sourceSnapshot = readSourceSnapshot();
+  if (sourceSnapshot) renderSource(sourceSnapshot);
+  await finishLogin();
+}
+
+init().catch((error) => {
+  setError(setupError, error.message || 'Не получилось открыть приложение.');
+});

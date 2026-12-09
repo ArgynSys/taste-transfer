@@ -1,0 +1,94 @@
+# Taste Transfer
+
+Небольшой браузерный инструмент для переезда со старого Spotify-аккаунта на новый. Он переносит сохранённую музыкальную библиотеку, подписки на артистов и копии собственных плейлистов.
+
+Это статический сайт: личный сервер не нужен, а Spotify-токен остаётся в памяти вкладки. Проект пока использует Spotify Web API и требует Client ID приложения Spotify.
+
+## Что переносится
+
+| Данные | Перенос |
+| --- | --- |
+| Сохранённые треки | Да |
+| Сохранённые альбомы | Да |
+| Подписки на артистов | Да |
+| Плейлисты, созданные старым аккаунтом | Копируются; в новом аккаунте создаются закрытыми |
+| Плейлисты, созданные другими пользователями | Нет |
+| Совместные плейлисты | Нет |
+| История прослушивания, Wrapped и рекомендации Spotify | Не импортируются |
+
+Spotify не предоставляет API для чтения или записи своей внутренней модели рекомендаций. Перенос библиотеки и собственных плейлистов сохраняет доступные данные аккаунта, но не восстанавливает алгоритмические рекомендации.
+
+## Запуск
+
+1. Создай приложение в [Spotify Developer Dashboard](https://developer.spotify.com/dashboard).
+2. Скопируй Client ID. Client Secret этому сайту не нужен.
+3. В настройках приложения добавь Redirect URI, который показывает страница. Адрес должен совпадать полностью, включая завершающий `/`, если он есть.
+4. Если приложение работает в Development Mode, добавь в User Management оба Spotify-аккаунта. Для Development Mode Spotify сейчас требует Premium у владельца приложения и ограничивает приложение пятью пользователями.
+5. Открой сайт по HTTPS, введи Client ID и подключи старый аккаунт.
+6. Проверь собранную библиотеку, затем подключи новый аккаунт и сверь Spotify ID.
+7. Нажми «Начать перенос», когда сводка выглядит правильно.
+
+На GitHub Pages сайт будет открываться по HTTPS. Для локальной разработки запусти простой статический сервер из папки проекта, например:
+
+```sh
+python3 -m http.server 8000
+```
+
+Открой `http://localhost:8000/` и добавь этот адрес в Redirect URIs приложения Spotify. OAuth не работает при открытии страницы напрямую через `file://`.
+
+## Публикация и индексация
+
+Файлы проекта можно опубликовать как GitHub Pages без сборки. В настройках репозитория выбери **Settings → Pages → Deploy from a branch**, ветку `main` и папку `/ (root)`.
+
+В `index.html`, `privacy.html`, `robots.txt` и `sitemap.xml` указаны адреса `https://argynsys.github.io/taste-transfer/`. Если изменится владелец или имя репозитория, поправь их перед публикацией.
+
+Для поисковых систем уже подготовлены title, description, Open Graph, canonical URL, структурированные данные `SoftwareApplication`, `robots.txt` и `sitemap.xml`. Это делает страницы доступными для индексации, но не гарантирует сроки или факт появления в поиске. После публикации можно отправить sitemap в Google Search Console.
+
+Публичная GitHub Pages-страница сама по себе не снимает ограничения OAuth приложения. Чтобы любой посетитель мог входить в Spotify без добавления в allowlist и без собственного Client ID, приложению понадобится более широкий доступ Spotify. До его одобрения пользователи могут запускать свою копию сайта со своим Spotify-приложением.
+
+## Данные и безопасность
+
+- Client ID вводится в браузере и используется только для Spotify OAuth.
+- Client Secret не запрашивается и не хранится.
+- Access token находится в памяти вкладки и не записывается на диск.
+- Сокращённый снимок библиотеки временно лежит в `sessionStorage`, чтобы пережить переход к странице авторизации и обратно.
+- После успешного переноса снимок удаляется. Кнопка «Очистить данные» удаляет снимок и временную настройку Client ID.
+- Запросы идут из браузера напрямую к Spotify. У проекта нет API-сервера, базы данных, аналитики и рекламных скриптов.
+- Перенос добавляет данные в целевой аккаунт. Он не удаляет ничего из исходного аккаунта и не отменяет подписки.
+
+Если запрос завершится ошибкой в середине работы, Spotify может уже сохранить часть изменений. Повторный запуск безопасен для библиотеки; плейлисты могут получить повторные копии.
+
+## Границы API
+
+Перенос касается только музыкальной библиотеки, доступной через Spotify Web API. Снимок не включает полную историю прослушивания и внутренний Taste Profile. Историю или архивы Spotify не анализируем и не используем для построения профиля рекомендаций.
+
+Spotify разрешает передачу личных данных пользователя и метаданных его собственных плейлистов; проект работает в этих пределах. Подробнее: [Spotify Developer Policy](https://developer.spotify.com/policy) и [Spotify Web API](https://developer.spotify.com/documentation/web-api).
+
+YouTube Music, Deezer и SoundCloud пока не подключены. Для YouTube Music отдельно проверим официальный API, чтобы не переносить обычные YouTube-подписки как подписки на артистов.
+
+## English
+
+Taste Transfer is a small browser-based tool for moving from one Spotify account to another. It copies saved music, followed artists, and user-owned playlists. The site is static: Spotify requests run in the browser, with no project server or database.
+
+### Current scope
+
+- Saved tracks and albums are added to the destination library.
+- Followed artists are followed on the destination account.
+- Playlists owned by the source account are copied as private playlists.
+- Playlists owned by other people and collaborative playlists are skipped.
+- Listening history, Wrapped, and Spotify's internal recommendation model cannot be imported.
+
+To run it, create a Spotify Developer app, enter its Client ID on the page, and register the exact Redirect URI shown there. No Client Secret is used. In Development Mode, add both accounts to User Management; Spotify currently requires Premium for the app owner and limits an app to five users.
+
+For GitHub Pages, publish the repository root from the `main` branch. Update the canonical URLs and sitemap if the repository owner or name changes. Metadata, Open Graph tags, JSON-LD, `robots.txt`, and `sitemap.xml` are included for search engines. Indexing is not guaranteed.
+
+The access token stays in browser memory. A compact snapshot is held in `sessionStorage` only while the account switch is in progress. Nothing is sent to a project server. Spotify's policy allows transfer of a user's personal data and metadata for their own playlists; the project stays within that scope.
+
+YouTube Music, Deezer, and SoundCloud are not connected yet. Each needs a separate review of its supported API and account permissions before it is added.
+
+## Ссылки на API / API references
+
+- [Spotify library endpoints](https://developer.spotify.com/documentation/web-api/reference/save-library-items)
+- [Spotify user libraries](https://developer.spotify.com/documentation/web-api/reference/get-users-saved-tracks)
+- [Spotify playlists](https://developer.spotify.com/documentation/web-api/concepts/playlists)
+- [Spotify PKCE authorization](https://developer.spotify.com/documentation/web-api/tutorials/code-pkce-flow)

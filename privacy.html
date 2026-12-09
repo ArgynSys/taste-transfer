@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index,follow">
+  <meta name="description" content="Политика конфиденциальности Taste Transfer: обработка Spotify-данных только в браузере пользователя.">
+  <link rel="canonical" href="https://argynsys.github.io/taste-transfer/privacy.html">
+  <link rel="stylesheet" href="styles.css">
+  <title>Конфиденциальность — Taste Transfer</title>
+</head>
+<body>
+  <header class="topbar"><a class="wordmark" href="./"><span class="mark" aria-hidden="true">↗</span><span>TASTE TRANSFER</span></a><a class="github-link" href="./">На главную</a></header>
+  <main>
+    <section class="hero" style="padding-bottom:44px">
+      <p class="eyebrow">КОНФИДЕНЦИАЛЬНОСТЬ</p>
+      <h1 style="font-size:clamp(45px,7vw,72px)">Твои данные<br><em>остаются твоими.</em></h1>
+      <p class="intro">Taste Transfer работает как статическая веб-страница в твоём браузере. Сервис не получает Spotify-токены и не отправляет данные библиотеки на свой сервер.</p>
+    </section>
+    <section class="workspace">
+      <h2>Что использует страница</h2>
+      <p style="margin-top:18px;color:var(--muted)">При входе в Spotify браузер получает временный access token. Скрипт держит его только в памяти вкладки и использует для запросов к Spotify Web API. Токен не записывается в local storage, cookies или на сервер проекта.</p>
+      <p style="color:var(--muted)">На время переключения со старого аккаунта на новый сокращённый снимок библиотеки хранится в session storage браузера. В нём остаются Spotify URI треков, альбомов и артистов, а также названия и состав собственных плейлистов. Снимок нужен, чтобы сохранить данные при переходе через страницу авторизации Spotify. Он очищается после успешного переноса, при нажатии «Очистить данные» или при закрытии вкладки.</p>
+      <p style="color:var(--muted)">Сайт не использует собственную аналитику, рекламу или трекеры. Шрифт загружается из Google Fonts. Авторизация и операции с библиотекой выполняются через Spotify. Их использование также регулируется условиями и настройками Spotify.</p>
+      <h2 style="margin-top:34px">Удаление данных и отзыв доступа</h2>
+      <p style="margin-top:18px;color:var(--muted)">Нажми «Очистить данные и начать заново» на главной странице или закрой вкладку, чтобы удалить временный снимок. Отозвать доступ приложения можно в настройках безопасности аккаунта Spotify.</p>
+      <p style="color:var(--muted)">Проект не просит пароль Spotify и не получает Client Secret. Введённый Client ID приложения сохраняется только в session storage, чтобы завершить OAuth после возврата на сайт.</p>
+      <p style="color:var(--dim);font-size:12px">Последнее обновление: 9 декабря 2026</p>
+    </section>
+  </main>
+  <footer><span>Независимый open-source проект. Не связан со Spotify.</span><span><a href="./">Главная</a><a href="https://github.com/ArgynSys/taste-transfer" target="_blank" rel="noopener noreferrer">GitHub ↗</a></span></footer>
+</body>
+</html>
