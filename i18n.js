@@ -1,9 +1,11 @@
 /* Lightweight client-side locale selection. English is the source and fallback. */
 (() => {
-  const languages = ['en', 'ru', 'kk', 'uk', 'fr', 'hi', 'zh-Hans'];
+  // The translation rows below list Hindi before French, so keep that same order here.
+  const languages = ['en', 'ru', 'kk', 'uk', 'hi', 'fr', 'zh-Hans', 'de', 'pl'];
   const selectors = [
-    ['.github-link', 'Source code', 'Исходный код', 'Бастапқы код', 'Вихідний код', 'सोर्स कोड', 'Code source', '源代码'],
-    ['.hero-copy h1', 'Move your music. Keep your taste.', 'Перенеси музыку. Сохрани свой вкус.', 'Музыкаңды көшір. Талғамыңды сақта.', 'Перенеси музику. Збережи свій смак.', 'अपना संगीत ले जाएँ। अपना स्वाद बनाए रखें।', 'Emportez votre musique. Gardez vos goûts.', '迁移音乐，保留你的品味。'],
+    ['body:not(.privacy-page) .github-link', 'Source code', 'Исходный код', 'Бастапқы код', 'Вихідний код', 'सोर्स कोड', 'Code source', '源代码'],
+    ['.language-label', 'Language', 'Язык', 'Тіл', 'Мова', 'भाषा', 'Langue', '语言'],
+    ['.hero-copy h1', 'Move your music.|Keep your taste.', 'Перенеси музыку.|Сохрани свой вкус.', 'Музыкаңды көшір.|Талғамыңды сақта.', 'Перенеси музику.|Збережи свій смак.', 'अपना संगीत ले जाएँ।|अपना स्वाद बनाए रखें।', 'Emportez votre musique.|Gardez vos goûts.', '迁移音乐，|保留你的品味。'],
     ['.hero-copy .intro', 'A new account doesn’t know what you listen to. SpotiFlee moves your saved music, followed artists, and playlists from your old Spotify account to a new one. Review what it finds first; nothing changes until you start the transfer.', 'Новый аккаунт не знает, что ты слушаешь. SpotiFlee переносит сохранённую музыку, артистов и плейлисты со старого Spotify на новый. Сначала проверь найденное: перенос начнётся только по твоей команде.', 'Жаңа аккаунт сенің нені тыңдайтыныңды білмейді. SpotiFlee сақталған музыкаңды, әртістеріңді және плейлистеріңді ескі Spotify аккаунтынан жаңасына көшіреді. Алдымен нәтижені қарап шық; көшіруді өзің бастағанша ештеңе өзгермейді.', 'Новий акаунт не знає, що ти слухаєш. SpotiFlee переносить збережену музику, артистів і плейлисти зі старого Spotify до нового. Спершу переглянь знайдене: перенесення почнеться лише за твоєю командою.', 'नए खाते को पता नहीं कि आप क्या सुनते हैं। SpotiFlee आपके पुराने Spotify खाते से सहेजा संगीत, कलाकार और प्लेलिस्ट नए खाते में ले जाता है। पहले परिणाम देखें; आपकी अनुमति के बिना कुछ नहीं बदलेगा।', 'Un nouveau compte ne connaît pas vos écoutes. SpotiFlee transfère musique enregistrée, artistes suivis et playlists de votre ancien compte Spotify vers le nouveau. Vérifiez le contenu trouvé ; rien ne change avant votre accord.', '新账号不知道你的听歌习惯。SpotiFlee 会将已保存的音乐、关注的艺人和播放列表从旧 Spotify 账号迁移到新账号。先查看内容；只有你开始迁移后才会进行更改。'],
     ['.hero-note', 'Made for moving between two Spotify accounts. Runs in your browser.', 'Для переноса между двумя аккаунтами Spotify. Работает в браузере.', 'Екі Spotify аккаунты арасында көшіруге арналған. Браузерде жұмыс істейді.', 'Для перенесення між двома акаунтами Spotify. Працює у браузері.', 'दो Spotify खातों के बीच संगीत ले जाने के लिए। ब्राउज़र में चलता है।', 'Conçu pour passer d’un compte Spotify à un autre. Fonctionne dans votre navigateur.', '专为两个 Spotify 账号之间迁移而设计，直接在浏览器中运行。'],
     ['#transfer-title', 'Bring your music library along', 'Забери свою музыкальную библиотеку с собой', 'Музыкалық кітапханаңды өзіңмен бірге көшір', 'Забери свою музичну бібліотеку із собою', 'अपनी संगीत लाइब्रेरी साथ ले जाएँ', 'Emportez votre bibliothèque musicale', '带上你的音乐库'],
@@ -27,6 +29,33 @@
     ['footer > span:first-child', 'Independent open-source project. Not affiliated with Spotify.', 'Независимый open-source проект. Не связан со Spotify.', 'Тәуелсіз ашық бастапқы жоба. Spotify-пен байланысы жоқ.', 'Незалежний open-source проєкт. Не пов’язаний зі Spotify.', 'स्वतंत्र ओपन-सोर्स प्रोजेक्ट। Spotify से संबद्ध नहीं।', 'Projet open source indépendant, sans lien avec Spotify.', '独立开源项目，与 Spotify 无关联。']
   ];
   const translations = Object.fromEntries(selectors.map(row => [row[0], Object.fromEntries(languages.map((lang, i) => [lang, row[i + 1]]))]));
+  const extraTranslations = {
+    'body:not(.privacy-page) .github-link': {de:'Quellcode',pl:'Kod źródłowy'},
+    '.language-label': {de:'Sprache',pl:'Język'},
+    '.hero-copy h1': {de:'Nimm deine Musik mit.|Behalte deinen Geschmack.',pl:'Zabierz swoją muzykę.|Zachowaj swój gust.'},
+    '.hero-copy .intro': {de:'Ein neues Konto kennt deinen Musikgeschmack noch nicht. SpotiFlee überträgt gespeicherte Musik, gefolgte Künstler und Playlists von deinem alten Spotify-Konto auf ein neues. Sieh dir zuerst die gefundenen Daten an. Übertragen wird erst, wenn du startest.',pl:'Nowe konto nie zna Twojego gustu muzycznego. SpotiFlee przenosi zapisaną muzykę, obserwowanych artystów i playlisty ze starego konta Spotify na nowe. Najpierw sprawdź znalezione dane. Transfer rozpocznie się dopiero po Twoim uruchomieniu.'},
+    '.hero-note': {de:'Für den Wechsel zwischen zwei Spotify-Konten. Läuft direkt im Browser.',pl:'Do przenoszenia między dwoma kontami Spotify. Działa w przeglądarce.'},
+    '#transfer-title': {de:'Nimm deine Musikbibliothek mit',pl:'Zabierz ze sobą swoją bibliotekę muzyczną'},
+    '#setup-card h3': {de:'Verbinde deine Spotify-App',pl:'Połącz aplikację Spotify'},
+    '#setup-card > .step-body > p:first-of-type': {de:'Du brauchst eine Client ID aus dem Spotify Developer Dashboard. Sie identifiziert deine App und ist weder Passwort noch geheimer Schlüssel.',pl:'Potrzebujesz Client ID z Spotify Developer Dashboard. To identyfikator aplikacji, a nie hasło ani tajny klucz.'},
+    '#setup-card .field-help': {de:'Für dieses Projekt gibt es noch keine gemeinsame Spotify-OAuth-App. Verwende die Client ID deiner eigenen App; sie ist nicht im Code hinterlegt. Im Personal Tier benötigt der App-Inhaber Premium. Füge beide Spotify-Konten unter Users and Access hinzu (bis zu fünf Nutzer). Öffentlicher Zugriff erfordert Business Tier und die Genehmigung von Spotify.',pl:'Projekt nie ma jeszcze wspólnej aplikacji Spotify OAuth. Użyj Client ID własnej aplikacji — nie ma jej w kodzie. W Personal Tier właściciel aplikacji musi mieć Premium. Dodaj oba konta Spotify w Users and Access (do pięciu użytkowników). Publiczny dostęp wymaga Business Tier i zgody Spotify.'},
+    '#redirect-help': {de:'Füge diese Adresse exakt unter Redirect URIs in deiner App ein und speichere sie. Die Spotify-Anmeldung öffnet sich in einem kleinen Fenster. Wenn es blockiert wird, geht es in diesem Tab weiter.',pl:'Dodaj dokładnie ten adres w Redirect URIs aplikacji i zapisz zmiany. Logowanie Spotify otworzy się w małym oknie. Jeśli przeglądarka je zablokuje, proces będzie kontynuowany w tej karcie.'},
+    '#connect-source': {de:'Altes Konto verbinden',pl:'Połącz stare konto'},
+    '#source-card h3': {de:'Prüfe das Quellkonto und verbinde das neue Konto',pl:'Sprawdź konto źródłowe i połącz nowe konto'},
+    '#source-status': {de:'Nach der Anmeldung zeige ich dir, was ich lesen konnte.',pl:'Po zalogowaniu pokażę, jakie dane udało się odczytać.'},
+    '#connect-target': {de:'Neues Konto verbinden',pl:'Połącz nowe konto'},
+    '#review-card h3': {de:'Konten prüfen und Übertragung bestätigen',pl:'Sprawdź konta i potwierdź transfer'},
+    '#start-transfer': {de:'Übertragung starten',pl:'Rozpocznij transfer'},
+    '.clear-button': {de:'Daten löschen und neu starten',pl:'Wyczyść dane i zacznij od nowa'},
+    '#moves-title': {de:'Übertrage, was Spotify über seine API bereitstellt',pl:'Przenosimy dane udostępniane przez API Spotify'},
+    '.feature:nth-child(1) h3': {de:'Lieblingssongs und Alben',pl:'Polubione utwory i albumy'},
+    '.feature:nth-child(2) h3': {de:'Künstler',pl:'Artyści'},
+    '.feature:nth-child(3) h3': {de:'Deine Playlists',pl:'Twoje playlisty'},
+    '#later-title': {de:'Andere Musikdienste brauchen eigene Integrationen',pl:'Inne serwisy muzyczne wymagają osobnych integracji'},
+    '.setup-help summary': {de:'Wie erstelle ich eine Spotify-App?',pl:'Jak utworzyć aplikację Spotify?'},
+    'footer > span:first-child': {de:'Unabhängiges Open-Source-Projekt. Nicht mit Spotify verbunden.',pl:'Niezależny projekt open source. Nie jest powiązany ze Spotify.'}
+  };
+  for (const [selector, values] of Object.entries(extraTranslations)) Object.assign(translations[selector], values);
   const matchLanguage = value => {
     const v = (value || '').toLowerCase();
     if (v.startsWith('zh')) return 'zh-Hans';
@@ -35,7 +64,7 @@
   };
   const saved = (() => { try { return localStorage.getItem('spotiflee-language'); } catch (_) { return null; } })();
   const detected = saved && languages.includes(saved) ? saved : (navigator.languages || [navigator.language]).map(matchLanguage).find(lang => lang !== 'en') || 'en';
-  function setLanguage(language) {
+  function setLanguage(language, persist = true) {
     const lang = languages.includes(language) ? language : 'en';
     document.documentElement.lang = lang === 'zh-Hans' ? 'zh-CN' : lang;
     document.querySelectorAll('#language-select').forEach(select => { select.value = lang; });
@@ -44,30 +73,32 @@
       if (!element) continue;
       const value = map[lang] || map.en;
       if (selector === '.hero-copy h1') {
-        const parts = value.split(/(?<=\.)\s(?=[^.]|$)/);
+        const parts = value.split('|');
         element.innerHTML = `${parts[0]}<br><em>${parts.slice(1).join(' ')}</em>`;
       } else if (selector === '#connect-source' || selector === '#connect-target' || selector === '#start-transfer') {
         const arrow = element.querySelector('[aria-hidden="true"]');
         element.firstChild.textContent = `${value} `;
         if (arrow) element.append(arrow);
-      } else if (selector === '.github-link') {
+      } else if (selector.includes('.github-link')) {
         const arrow = element.querySelector('[aria-hidden="true"]');
         element.firstChild.textContent = `${value} `;
         if (arrow) element.append(arrow);
       } else element.textContent = value;
     }
+    const homeLink = document.querySelector('.privacy-page .github-link');
+    if (homeLink) homeLink.textContent = ({en:'Home',ru:'На главную',kk:'Басты бет',uk:'На головну',fr:'Accueil',hi:'होम', 'zh-Hans':'首页',de:'Startseite',pl:'Strona główna'})[lang];
     const select = document.querySelector('#language-select');
     if (select) {
       select.value = lang;
-      select.setAttribute('aria-label', ({en:'Choose language',ru:'Выбрать язык',kk:'Тілді таңдау',uk:'Обрати мову',fr:'Choisir la langue',hi:'भाषा चुनें','zh-Hans':'选择语言'})[lang]);
+      select.setAttribute('aria-label', ({en:'Choose language',ru:'Выбрать язык',kk:'Тілді таңдау',uk:'Обрати мову',fr:'Choisir la langue',hi:'भाषा चुनें','zh-Hans':'选择语言',de:'Sprache wählen',pl:'Wybierz język'})[lang]);
     }
     if (document.querySelector('.privacy-page')) translatePrivacy(lang);
-    const titles = {en:'SpotiFlee — move your Spotify library',ru:'SpotiFlee — перенеси свою музыку',kk:'SpotiFlee — музыкаңды көшір',uk:'SpotiFlee — перенеси свою музику',fr:'SpotiFlee — transférez votre musique',hi:'SpotiFlee — संगीत स्थानांतरित करें','zh-Hans':'SpotiFlee — 迁移你的音乐'};
+    const titles = {en:'SpotiFlee — move your Spotify library',ru:'SpotiFlee — перенеси свою музыку',kk:'SpotiFlee — музыкаңды көшір',uk:'SpotiFlee — перенеси свою музику',fr:'SpotiFlee — transférez votre musique',hi:'SpotiFlee — संगीत स्थानांतरित करें','zh-Hans':'SpotiFlee — 迁移你的音乐',de:'SpotiFlee — übertrage deine Spotify-Musik',pl:'SpotiFlee — przenieś swoją muzykę ze Spotify'};
     if (document.querySelector('.privacy-page')) {
-      const privacyTitles = {en:'Privacy — SpotiFlee',ru:'Конфиденциальность — SpotiFlee',kk:'Құпиялылық — SpotiFlee',uk:'Конфіденційність — SpotiFlee',fr:'Confidentialité — SpotiFlee',hi:'गोपनीयता — SpotiFlee','zh-Hans':'隐私 — SpotiFlee'};
+      const privacyTitles = {en:'Privacy — SpotiFlee',ru:'Конфиденциальность — SpotiFlee',kk:'Құпиялылық — SpotiFlee',uk:'Конфіденційність — SpotiFlee',fr:'Confidentialité — SpotiFlee',hi:'गोपनीयता — SpotiFlee','zh-Hans':'隐私 — SpotiFlee',de:'Datenschutz — SpotiFlee',pl:'Prywatność — SpotiFlee'};
       document.title = privacyTitles[lang];
     } else document.title = titles[lang];
-    try { localStorage.setItem('spotiflee-language', lang); } catch (_) {}
+    if (persist) { try { localStorage.setItem('spotiflee-language', lang); } catch (_) {} }
   }
   function translatePrivacy(lang) {
     const rows = [...document.querySelectorAll('[data-privacy]')];
@@ -80,6 +111,8 @@
       hi:['गोपनीयता','आपका डेटा','आपका ही रहता है।','SpotiFlee आपके ब्राउज़र में स्थिर वेबपेज के रूप में चलता है। यह Spotify टोकन प्राप्त नहीं करता और लाइब्रेरी डेटा अपने सर्वर पर नहीं भेजता।','पेज क्या उपयोग करता है','Spotify में साइन इन करने पर ब्राउज़र को अस्थायी access token मिलता है। स्क्रिप्ट इसे केवल टैब की मेमोरी में रखती है और Spotify Web API अनुरोधों में उपयोग करती है। यह local storage, cookies या प्रोजेक्ट सर्वर में सेव नहीं होता।','पुराने से नए खाते पर जाते समय लाइब्रेरी का सीमित स्नैपशॉट session storage में रहता है। इसमें ट्रैक, एल्बम और कलाकारों के Spotify URI तथा आपकी प्लेलिस्ट के नाम और सामग्री होती है। स्थानांतरण के बाद, डेटा साफ करने पर या टैब बंद होने पर यह मिट जाता है।','साइट अपनी analytics, विज्ञापन या trackers का उपयोग नहीं करती। फ़ॉन्ट इसी रिपॉज़िटरी में हैं और GitHub Pages से आते हैं। साइन-इन और लाइब्रेरी कार्रवाइयाँ सीधे Spotify से होती हैं।','डेटा हटाएँ और पहुँच वापस लें','होम पेज पर डेटा साफ करें या टैब बंद करें। Spotify सुरक्षा सेटिंग्स में ऐप की पहुँच रद्द करें।','प्रोजेक्ट Spotify पासवर्ड या Client Secret नहीं माँगता। OAuth पूरा करने के लिए Client ID केवल session storage में रहता है।','अंतिम अपडेट: 9 दिसंबर 2026'],
       'zh-Hans':['隐私','你的数据','始终由你掌控。','SpotiFlee 以静态网页形式在浏览器中运行。服务不会获取 Spotify 令牌，也不会将音乐库数据发送到自有服务器。','页面会使用什么','登录 Spotify 时，浏览器会收到临时 access token。脚本仅将其保存在当前标签页内存中，用于 Spotify Web API 请求。令牌不会写入 local storage、Cookie 或项目服务器。','从旧账号切换到新账号期间，精简的音乐库快照会保存在浏览器 session storage 中。它包含歌曲、专辑和艺人的 Spotify URI，以及你自有播放列表的名称和内容。迁移完成、手动清除或关闭标签页后会删除。','网站不使用自有分析、广告或跟踪器。字体托管在此仓库并由 GitHub Pages 提供。登录和音乐库操作均直接连接 Spotify。','删除数据并撤销访问权限','在首页选择“清除数据并重新开始”或关闭标签页即可删除临时快照。可在 Spotify 账号安全设置中撤销应用访问权限。','项目不会索取 Spotify 密码或 Client Secret。Client ID 仅保存在 session storage 中，以便返回网站后完成 OAuth。','最后更新：2026年12月9日']
     };
+    texts.de = ['Datenschutz','Deine Daten','bleiben deine.','SpotiFlee läuft als statische Webseite in deinem Browser. Der Dienst erhält keine Spotify-Tokens und sendet keine Bibliotheksdaten an einen eigenen Server.','Was die Seite verwendet','Bei der Spotify-Anmeldung erhält dein Browser ein temporäres Access-Token. Das Skript hält es nur im Arbeitsspeicher des Tabs und nutzt es für Spotify-Web-API-Anfragen. Es wird weder im Local Storage noch in Cookies oder auf dem Projektserver gespeichert.','Beim Wechsel vom alten zum neuen Konto wird ein verkleinerter Bibliotheks-Snapshot im Session Storage des Browsers gespeichert. Er enthält Spotify-URIs von Titeln, Alben und Künstlern sowie Namen und Inhalte deiner eigenen Playlists. Nach der Übertragung, beim Löschen der Daten oder beim Schließen des Tabs wird er entfernt.','Die Website verwendet keine eigene Analyse, Werbung oder Tracker. Schriftarten liegen in diesem Repository und werden über GitHub Pages geladen. Anmeldung und Bibliotheksaktionen laufen direkt über Spotify.','Daten löschen und Zugriff widerrufen','Wähle auf der Startseite „Daten löschen und neu starten“ oder schließe den Tab, um den temporären Snapshot zu entfernen. Den App-Zugriff kannst du in den Sicherheitseinstellungen deines Spotify-Kontos widerrufen.','Das Projekt fragt weder nach deinem Spotify-Passwort noch nach einem Client Secret. Die Client ID wird nur im Session Storage gespeichert, um OAuth nach der Rückkehr zur Seite abzuschließen.','Zuletzt aktualisiert: 9. Dezember 2026'];
+    texts.pl = ['Prywatność','Twoje dane','pozostają Twoje.','SpotiFlee działa jako statyczna strona internetowa w przeglądarce. Serwis nie otrzymuje tokenów Spotify ani nie wysyła biblioteki na własny serwer.','Z czego korzysta strona','Podczas logowania do Spotify przeglądarka otrzymuje tymczasowy access token. Skrypt przechowuje go tylko w pamięci karty i używa do zapytań Spotify Web API. Token nie jest zapisywany w local storage, cookies ani na serwerze projektu.','Podczas przełączania ze starego konta na nowe ograniczony zrzut biblioteki jest przechowywany w session storage przeglądarki. Zawiera Spotify URI utworów, albumów i artystów oraz nazwy i zawartość własnych playlist. Zostaje usunięty po transferze, wyczyszczeniu danych lub zamknięciu karty.','Strona nie korzysta z własnej analityki, reklam ani trackerów. Czcionki znajdują się w tym repozytorium i są udostępniane przez GitHub Pages. Logowanie i operacje na bibliotece odbywają się bezpośrednio przez Spotify.','Usuwanie danych i cofanie dostępu','Wybierz na stronie głównej „Wyczyść dane i zacznij od nowa” albo zamknij kartę, aby usunąć tymczasowy zrzut. Dostęp aplikacji możesz cofnąć w ustawieniach bezpieczeństwa konta Spotify.','Projekt nie prosi o hasło Spotify ani Client Secret. Client ID jest przechowywane wyłącznie w session storage, aby dokończyć OAuth po powrocie na stronę.','Ostatnia aktualizacja: 9 grudnia 2026'];
     rows.forEach((element, index) => { element.textContent = texts[lang][index] || texts.en[index]; });
   }
   window.spotifleeSetLanguage = setLanguage;
@@ -87,5 +120,8 @@
     setLanguage(detected);
     const select = document.querySelector('#language-select');
     if (select) select.addEventListener('change', () => setLanguage(select.value));
+  });
+  window.addEventListener('storage', event => {
+    if (event.key === 'spotiflee-language' && event.newValue && languages.includes(event.newValue)) setLanguage(event.newValue, false);
   });
 })();
