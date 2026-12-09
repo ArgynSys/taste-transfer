@@ -1,4 +1,6 @@
-# Taste Transfer
+<p align="center"><img src="assets/spotiflee-duck.png" alt="Утка SpotiFlee уносит пластинки в чемодане" width="240"></p>
+
+# SpotiFlee
 
 Я сделал этот проект для переезда со старого Spotify-аккаунта на новый. Не хотелось заново собирать библиотеку и артистов вручную, поэтому сначала переношу сохранённую музыку, подписки и собственные плейлисты. Старый аккаунт при этом остаётся как есть.
 
@@ -68,7 +70,7 @@ YouTube Music, Deezer и SoundCloud пока не подключены. Для Y
 
 ## English
 
-Taste Transfer is a small browser-based tool for moving from one Spotify account to another. It copies saved music, followed artists, and user-owned playlists. The site is static: Spotify requests run in the browser, with no project server or database.
+SpotiFlee is a small browser-based tool for moving from one Spotify account to another. It copies saved music, followed artists, and user-owned playlists. The site is static: Spotify requests run in the browser, with no project server or database.
 
 ### Current scope
 

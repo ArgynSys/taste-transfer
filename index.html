@@ -6,19 +6,25 @@
   <meta name="description" content="Перенеси библиотеку, подписки на артистов и собственные плейлисты со старого Spotify-аккаунта на новый. Данные обрабатываются в браузере.">
   <meta name="theme-color" content="#10120f">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Taste Transfer — перенеси свой Spotify">
+  <meta property="og:site_name" content="SpotiFlee">
+  <meta property="og:title" content="SpotiFlee — перенеси свой Spotify">
   <meta property="og:description" content="Библиотека, артисты и собственные плейлисты со старого Spotify-аккаунта на новый. Без сервера и сохранения токенов.">
-  <meta property="og:image" content="assets/og-card.svg">
+  <meta property="og:image" content="https://argynsys.github.io/taste-transfer/assets/og-card.png">
+  <meta property="og:image:alt" content="SpotiFlee: дерзкая утка уносит музыкальную библиотеку в чемодане">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SpotiFlee — перенеси свой Spotify">
+  <meta name="twitter:description" content="Старый Spotify-аккаунт → новый. Музыка остаётся с тобой.">
+  <meta name="twitter:image" content="https://argynsys.github.io/taste-transfer/assets/og-card.png">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <link rel="canonical" href="https://argynsys.github.io/taste-transfer/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
-  <title>Taste Transfer — перенеси свой Spotify</title>
+  <title>SpotiFlee — перенеси свой Spotify</title>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    "name": "Taste Transfer",
+    "name": "SpotiFlee",
     "applicationCategory": "MultimediaApplication",
     "operatingSystem": "Any modern browser",
     "description": "Browser-based Spotify account migration for saved library items, followed artists, and user-owned playlists.",
@@ -29,19 +35,22 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="wordmark" href="./" aria-label="Taste Transfer — главная">
-      <span class="mark" aria-hidden="true">↗</span>
-      <span>TASTE TRANSFER</span>
+    <a class="wordmark" href="./" aria-label="SpotiFlee — главная">
+      <img class="brand-icon" src="assets/favicon.svg" alt="">
+      <span>SPOTIFLEE</span>
     </a>
     <a class="github-link" href="https://github.com/ArgynSys/taste-transfer" rel="noopener noreferrer" target="_blank">Исходный код <span aria-hidden="true">↗</span></a>
   </header>
 
   <main>
     <section class="hero" aria-labelledby="page-title">
-      <p class="eyebrow"><span class="live-dot"></span> SPOTIFY → SPOTIFY</p>
-      <h1 id="page-title">Переезжай.<br><em>Музыка останется.</em></h1>
-      <p class="intro">Новый аккаунт не знает, что ты слушаешь. Этот проект переносит сохранённую музыку, артистов и твои плейлисты со старого Spotify на новый. Сначала покажет, что нашёл, и ничего не изменит, пока ты сам не запустишь перенос.</p>
-      <div class="hero-note"><span aria-hidden="true">↳</span> Сделано для переезда между двумя Spotify-аккаунтами. Работает прямо в браузере.</div>
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="live-dot"></span> SPOTIFY → SPOTIFY</p>
+        <h1 id="page-title">Переезжай.<br><em>Музыка останется.</em></h1>
+        <p class="intro">Новый аккаунт не знает, что ты слушаешь. Этот проект переносит сохранённую музыку, артистов и твои плейлисты со старого Spotify на новый. Сначала покажет, что нашёл, и ничего не изменит, пока ты сам не запустишь перенос.</p>
+        <div class="hero-note"><span aria-hidden="true">↳</span> Сделано для переезда между двумя Spotify-аккаунтами. Работает прямо в браузере.</div>
+      </div>
+      <img class="hero-mascot" src="assets/spotiflee-duck.png" alt="Дерзкая утка в наушниках уносит пластинки в чемодане">
     </section>
 
     <section class="workspace" aria-labelledby="transfer-title">

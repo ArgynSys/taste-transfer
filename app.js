@@ -1,5 +1,5 @@
 /*
- * Taste Transfer
+ * SpotiFlee
  * Browser-only Spotify account migration. No server, analytics, or token storage.
  */
 
@@ -398,7 +398,7 @@ async function saveLibraryItems(token, uris, type, progress) {
 }
 
 async function createPlaylist(token, playlist) {
-  const descriptionParts = [playlist.description, `Перенесено из старого аккаунта через Taste Transfer. Источник: ${playlist.url}`].filter(Boolean);
+  const descriptionParts = [playlist.description, `Перенесено из старого аккаунта через SpotiFlee. Источник: ${playlist.url}`].filter(Boolean);
   return fetchSpotify('/me/playlists', token, {
     method: 'POST',
     body: JSON.stringify({
@@ -441,7 +441,7 @@ async function runTransfer() {
   const resultBox = $('result-box');
   resultBox.hidden = true;
   transferReport = {
-    app: 'Taste Transfer',
+    app: 'SpotiFlee',
     completed_at: null,
     source_account: snapshot.profile,
     target_account: { id: destination.id, name: destination.display_name || destination.id },
