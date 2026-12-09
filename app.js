@@ -261,8 +261,13 @@ async function fetchSpotify(url, token, options = {}) {
         : '';
       throw new Error(`Spotify API ${response.status}${detail ? `: ${detail}` : ''}${guidance}`);
     }
-    if (response.status === 204) return null;
-    return response.json();
+    const responseText = await response.text();
+    if (!responseText.trim()) return null;
+    try {
+      return JSON.parse(responseText);
+    } catch (_) {
+      throw new Error(`Spotify API returned invalid JSON (${response.status}).`);
+    }
   }
 }
 
@@ -536,6 +541,8 @@ async function runTransfer() {
     const totals = snapshot.saved_tracks.length + snapshot.saved_albums.length + snapshot.followed_artists.length + snapshot.playlists.length;
     let done = 0;
     const update = (label, count, total) => {
+      const transferKey = { 'Liked Songs': 'saved_tracks', Albums: 'saved_albums', Artists: 'followed_artists' }[label];
+      if (transferKey) transferReport.transferred[transferKey] = count;
       done += count === total ? 1 : 0;
       const fraction = totals ? Math.min(94, (done / (snapshot.playlists.length + 4)) * 94) : 90;
       $('progress-fill').style.width = `${fraction}%`;
@@ -546,9 +553,9 @@ async function runTransfer() {
       ? await getAllPages('/me/playlists?limit=50', token)
       : [];
 
-    transferReport.transferred.saved_tracks = await saveLibraryItems(token, snapshot.saved_tracks, 'Любимые треки', update);
-    transferReport.transferred.saved_albums = await saveLibraryItems(token, snapshot.saved_albums, 'Альбомы', update);
-    transferReport.transferred.followed_artists = await saveLibraryItems(token, snapshot.followed_artists, 'Артисты', update);
+    transferReport.transferred.saved_tracks = await saveLibraryItems(token, snapshot.saved_tracks, 'Liked Songs', update);
+    transferReport.transferred.saved_albums = await saveLibraryItems(token, snapshot.saved_albums, 'Albums', update);
+    transferReport.transferred.followed_artists = await saveLibraryItems(token, snapshot.followed_artists, 'Artists', update);
 
     for (let index = 0; index < snapshot.playlists.length; index += 1) {
       const sourcePlaylist = snapshot.playlists[index];
@@ -602,6 +609,7 @@ async function runTransfer() {
   } catch (error) {
     transferReport.errors.push(error.message || String(error));
     transferReport.completed_at = new Date().toISOString();
+    $('start-transfer').disabled = false;
     $('progress-label').textContent = 'Transfer stopped due to an error. Some data may already have been copied.';
     showResult(transferReport);
     setError(transferError, error.message || 'Spotify stopped the transfer. Check app access and try again.');
