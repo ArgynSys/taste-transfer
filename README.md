@@ -35,7 +35,7 @@ Spotify не предоставляет API для чтения или запи�
 
 1. Создай приложение в [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) и скопируй Client ID. Client Secret не нужен.
 2. Добавь в приложении Redirect URI, который показывает сайт; адрес должен совпадать полностью.
-3. Для Personal Tier владелец приложения должен иметь Premium и добавить оба аккаунта в User Management.
+3. Для Personal Tier владелец приложения должен иметь Premium и добавить оба аккаунта в Users and Access. Лимит — до пяти пользователей приложения.
 4. Открой сайт по HTTPS, введи Client ID и следуй трём шагам на странице.
 
 На GitHub Pages сайт будет открываться по HTTPS. Для локальной разработки запусти простой статический сервер из папки проекта, например:
@@ -54,7 +54,7 @@ python3 -m http.server 8000
 
 Для поисковых систем уже подготовлены title, description, Open Graph, canonical URL, структурированные данные `SoftwareApplication`, `robots.txt` и `sitemap.xml`. Это делает страницы доступными для индексации, но не гарантирует сроки или факт появления в поиске. После публикации можно отправить sitemap в Google Search Console.
 
-Публичная GitHub Pages-страница сама по себе не снимает ограничения OAuth приложения. Personal Tier рассчитан на личные проекты и допускает владельца плюс до пяти добавленных пользователей. Чтобы все посетители могли входить через общий Client ID, Spotify требует Business Tier: зарегистрированную компанию, проверку бизнеса и одобрение интеграции. Пока общий OAuth не подключён, пользователь вводит Client ID своего приложения.
+Публичная GitHub Pages-страница сама по себе не снимает ограничения OAuth приложения. Personal Tier рассчитан на личные проекты и допускает до пяти пользователей; оба Spotify-аккаунта для переноса нужно добавить в Users and Access. Владелец приложения должен иметь Premium. Для общего Client ID и всех посетителей нужен Business Tier с проверкой бизнеса и одобрением Spotify.
 
 ## Данные и безопасность
 
@@ -89,7 +89,7 @@ SpotiFlee is a small browser-based tool for moving from one Spotify account to a
 - Re-running detects completed copies and resumes interrupted ones; playlists whose contents were changed manually are left untouched and flagged for review.
 - Listening history, Wrapped, and Spotify's internal recommendation model cannot be imported.
 
-To run it, create a Spotify Developer app, enter its Client ID on the page, and register the exact Redirect URI shown there. No Client Secret is used. Personal Tier requires Premium for the app owner and supports the owner plus up to five additional users.
+To run it, create a Spotify Developer app, enter its Client ID on the page, and register the exact Redirect URI shown there. No Client Secret is used. Personal Tier requires Premium for the app owner and allows up to five users; add both Spotify accounts to Users and Access.
 
 For GitHub Pages, publish the repository root from the `main` branch. Update the canonical URLs and sitemap if the repository owner or name changes. Metadata, Open Graph tags, JSON-LD, `robots.txt`, and `sitemap.xml` are included for search engines. Indexing is not guaranteed.
 

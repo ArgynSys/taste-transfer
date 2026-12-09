@@ -69,13 +69,13 @@
           <p>Нужен Client ID из Spotify Developer Dashboard. Это публичный идентификатор приложения, не пароль и не секретный ключ.</p>
           <label for="client-id">Spotify Client ID</label>
           <input id="client-id" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="Вставь Client ID своего приложения">
-          <p class="field-help">У проекта пока нет общего OAuth-приложения Spotify. Для запуска используй Client ID своего приложения — идентификатор не зашит в код. Приложение Personal Tier требует Premium у владельца и подходит максимум для шести аккаунтов вместе с владельцем. Для входа всех посетителей Spotify требует Business Tier: зарегистрированную компанию, проверку и одобрение интеграции.</p>
+          <p class="field-help">У проекта пока нет общего OAuth-приложения Spotify. Для запуска используй Client ID своего приложения — идентификатор не зашит в код. В Personal Tier владелец приложения должен иметь Premium; добавь в Users and Access оба Spotify-аккаунта для переноса. Лимит — до пяти пользователей приложения. Для входа всех посетителей потребуется Business Tier и одобрение Spotify.</p>
           <label for="redirect-uri">Redirect URI для Spotify-приложения</label>
           <div class="copy-field">
             <input id="redirect-uri" type="text" readonly aria-describedby="redirect-help">
             <button class="copy-button" id="copy-redirect" type="button" title="Скопировать Redirect URI">Копировать</button>
           </div>
-          <p class="field-help" id="redirect-help">Скопируй этот адрес в настройку Redirect URIs своего приложения и сохрани изменения.</p>
+          <p class="field-help" id="redirect-help">Скопируй этот адрес в настройку Redirect URIs своего приложения и сохрани изменения. Вход откроется в небольшом окне; если браузер его заблокирует, продолжим в этой вкладке.</p>
           <a class="text-link" href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener noreferrer">Открыть Spotify Developer Dashboard <span aria-hidden="true">↗</span></a>
           <button class="primary-button" id="connect-source" type="button">Подключить старый аккаунт <span aria-hidden="true">→</span></button>
           <p class="error-message" id="setup-error" role="alert" hidden></p>
@@ -148,9 +148,9 @@
           <li>Открой <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener noreferrer">Spotify Developer Dashboard</a> и создай приложение.</li>
           <li>Скопируй Client ID и вставь его в форму выше.</li>
           <li>В настройках приложения добавь показанный выше Redirect URI. Он должен совпадать полностью.</li>
-          <li>В Spotify Personal Tier добавь оба аккаунта в User Management. Владелец приложения должен иметь Premium.</li>
+          <li>В Spotify Personal Tier добавь оба аккаунта в Users and Access. Владелец приложения должен иметь Premium; лимит — до пяти пользователей.</li>
         </ol>
-        <p>Spotify Personal Tier рассчитан на личные проекты: владелец должен иметь Premium, а использовать приложение могут владелец и до пяти добавленных пользователей. Business Tier позволяет подключать всех пользователей, но для него нужны зарегистрированная компания, проверка бизнеса и одобрение Spotify. Поэтому сайт уже открыт всем, но авторизация через общий Client ID пока не включена.</p>
+        <p>Spotify Personal Tier рассчитан на личные проекты: у владельца должен быть Premium, а все аккаунты, которые входят в приложение, нужно добавить в Users and Access. Лимит — до пяти пользователей. Для публичного OAuth-приложения нужен Business Tier, проверка бизнеса и одобрение Spotify. Поэтому сайт открыт всем, но общий Client ID пока не подключён.</p>
       </details>
     </section>
   </main>

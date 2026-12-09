@@ -32,6 +32,10 @@ let accessToken = null;
 let activeAccount = null;
 let sourceSnapshot = null;
 let transferReport = null;
+let authPopup = null;
+let authChannel = null;
+
+const OAUTH_CALLBACK_MESSAGE = 'spotiflee:oauth-callback';
 
 redirectInput.value = window.location.origin + window.location.pathname;
 
@@ -76,6 +80,10 @@ async function beginLogin(role) {
     return;
   }
 
+  if (authPopup && !authPopup.closed) authPopup.close();
+  if (authChannel) authChannel.close();
+  authPopup = window.open('about:blank', 'spotiflee-spotify-login', 'popup,width=520,height=720');
+
   const verifier = base64Url(crypto.getRandomValues(new Uint8Array(64)));
   const challenge = await makeCodeChallenge(verifier);
   const state = base64Url(crypto.getRandomValues(new Uint8Array(24)));
@@ -84,6 +92,19 @@ async function beginLogin(role) {
   sessionStorage.setItem('taste_transfer_verifier', verifier);
   sessionStorage.setItem('taste_transfer_state', state);
   sessionStorage.setItem('taste_transfer_role', role);
+
+  if (authPopup && 'BroadcastChannel' in window) {
+    authChannel = new BroadcastChannel(`spotiflee-oauth-${state}`);
+    authChannel.onmessage = (event) => {
+      if (event.data?.type !== OAUTH_CALLBACK_MESSAGE) return;
+      const callbackQuery = new URLSearchParams(event.data.search || '');
+      if (callbackQuery.get('state') !== sessionStorage.getItem('taste_transfer_state')) return;
+      authChannel.close();
+      authChannel = null;
+      authPopup = null;
+      void finishLogin(event.data.search);
+    };
+  }
 
   const query = new URLSearchParams({
     client_id: clientId,
@@ -95,11 +116,35 @@ async function beginLogin(role) {
     code_challenge: challenge,
     show_dialog: 'true'
   });
-  window.location.assign(`${SPOTIFY_AUTH}?${query.toString()}`);
+  const authorizationUrl = `${SPOTIFY_AUTH}?${query.toString()}`;
+  if (authPopup && !authPopup.closed) {
+    authPopup.location.assign(authorizationUrl);
+    authPopup.focus();
+  } else {
+    window.location.assign(authorizationUrl);
+  }
 }
 
-async function finishLogin() {
+function relayPopupCallback() {
   const query = new URLSearchParams(window.location.search);
+  if (!query.has('code') && !query.has('error')) return false;
+  if (!window.opener || window.opener.closed) return false;
+
+  const message = { type: OAUTH_CALLBACK_MESSAGE, search: window.location.search };
+  const state = query.get('state');
+  if (state && 'BroadcastChannel' in window) {
+    const channel = new BroadcastChannel(`spotiflee-oauth-${state}`);
+    channel.postMessage(message);
+    channel.close();
+  } else {
+    window.opener.postMessage(message, window.location.origin);
+  }
+  window.close();
+  return true;
+}
+
+async function finishLogin(search = window.location.search) {
+  const query = new URLSearchParams(search);
   const code = query.get('code');
   const providerError = query.get('error');
   if (!code && !providerError) return;
@@ -109,7 +154,9 @@ async function finishLogin() {
   const verifier = sessionStorage.getItem('taste_transfer_verifier');
   const redirectUri = sessionStorage.getItem('taste_transfer_redirect_uri');
   const clientId = sessionStorage.getItem('taste_transfer_client_id');
-  window.history.replaceState({}, document.title, redirectUri || window.location.pathname);
+  if (window.location.search) {
+    window.history.replaceState({}, document.title, redirectUri || window.location.pathname);
+  }
 
   if (providerError) {
     showAuthError(role, `Spotify не завершил авторизацию: ${providerError}.`);
@@ -209,7 +256,10 @@ async function fetchSpotify(url, token, options = {}) {
         const body = await response.json();
         detail = body.error?.message || body.error_description || '';
       } catch (_) { /* Response may not contain JSON. */ }
-      throw new Error(`Spotify API ${response.status}${detail ? `: ${detail}` : ''}`);
+      const guidance = response.status === 403
+        ? ' В Personal Tier добавь этот Spotify-аккаунт в Users and Access; владелец приложения должен иметь Premium.'
+        : '';
+      throw new Error(`Spotify API ${response.status}${detail ? `: ${detail}` : ''}${guidance}`);
     }
     if (response.status === 204) return null;
     return response.json();
@@ -630,11 +680,20 @@ $('connect-target').addEventListener('click', () => beginLogin('target'));
 $('start-transfer').addEventListener('click', runTransfer);
 $('clear-data').addEventListener('click', clearAll);
 
+window.addEventListener('message', (event) => {
+  if (event.origin !== window.location.origin
+    || event.source !== authPopup
+    || event.data?.type !== OAUTH_CALLBACK_MESSAGE) return;
+  authPopup = null;
+  void finishLogin(event.data.search);
+});
+
 async function init() {
   const storedClientId = sessionStorage.getItem('taste_transfer_client_id');
   if (storedClientId) clientInput.value = storedClientId;
   sourceSnapshot = readSourceSnapshot();
   if (sourceSnapshot) renderSource(sourceSnapshot);
+  if (relayPopupCallback()) return;
   await finishLogin();
 }
 
