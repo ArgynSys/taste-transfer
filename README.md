@@ -23,7 +23,7 @@ Spotify не предоставляет API для чтения или запи�
 1. Создай приложение в [Spotify Developer Dashboard](https://developer.spotify.com/dashboard).
 2. Скопируй Client ID. Client Secret этому сайту не нужен.
 3. В настройках приложения добавь Redirect URI, который показывает страница. Адрес должен совпадать полностью, включая завершающий `/`, если он есть.
-4. Если приложение работает в Development Mode, добавь в User Management оба Spotify-аккаунта. Для Development Mode Spotify сейчас требует Premium у владельца приложения и ограничивает приложение пятью пользователями.
+4. Для Personal Tier владелец приложения должен иметь Premium. Добавь оба аккаунта в User Management: Personal Tier рассчитан на владельца и ещё до пяти пользователей.
 5. Открой сайт по HTTPS, введи Client ID и подключи старый аккаунт.
 6. Проверь собранную библиотеку, затем подключи новый аккаунт и сверь Spotify ID.
 7. Нажми «Начать перенос», когда сводка выглядит правильно.
@@ -44,7 +44,7 @@ python3 -m http.server 8000
 
 Для поисковых систем уже подготовлены title, description, Open Graph, canonical URL, структурированные данные `SoftwareApplication`, `robots.txt` и `sitemap.xml`. Это делает страницы доступными для индексации, но не гарантирует сроки или факт появления в поиске. После публикации можно отправить sitemap в Google Search Console.
 
-Публичная GitHub Pages-страница сама по себе не снимает ограничения OAuth приложения. Чтобы любой посетитель мог входить в Spotify без добавления в allowlist и без собственного Client ID, приложению понадобится более широкий доступ Spotify. До его одобрения пользователи могут запускать свою копию сайта со своим Spotify-приложением.
+Публичная GitHub Pages-страница сама по себе не снимает ограничения OAuth приложения. Personal Tier рассчитан на личные проекты и допускает владельца плюс до пяти добавленных пользователей. Чтобы все посетители могли входить через общий Client ID, Spotify требует Business Tier: зарегистрированную компанию, проверку бизнеса и одобрение интеграции. Пока общий OAuth не подключён, пользователь вводит Client ID своего приложения.
 
 ## Данные и безопасность
 
@@ -78,7 +78,7 @@ Taste Transfer is a small browser-based tool for moving from one Spotify account
 - Playlists owned by other people and collaborative playlists are skipped.
 - Listening history, Wrapped, and Spotify's internal recommendation model cannot be imported.
 
-To run it, create a Spotify Developer app, enter its Client ID on the page, and register the exact Redirect URI shown there. No Client Secret is used. In Development Mode, add both accounts to User Management; Spotify currently requires Premium for the app owner and limits an app to five users.
+To run it, create a Spotify Developer app, enter its Client ID on the page, and register the exact Redirect URI shown there. No Client Secret is used. Personal Tier requires Premium for the app owner and supports the owner plus up to five additional users.
 
 For GitHub Pages, publish the repository root from the `main` branch. Update the canonical URLs and sitemap if the repository owner or name changes. Metadata, Open Graph tags, JSON-LD, `robots.txt`, and `sitemap.xml` are included for search engines. Indexing is not guaranteed.
 
