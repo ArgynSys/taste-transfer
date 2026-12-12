@@ -280,8 +280,8 @@ async function getAllPages(path, token) {
   const all = [];
   while (url) {
     const page = await getJson(url, token);
-    if (Array.isArray(page.items)) all.push(...page.items);
-    url = page.next;
+    if (Array.isArray(page?.items)) all.push(...page.items);
+    url = page?.next;
   }
   return all;
 }
@@ -296,7 +296,7 @@ async function getFollowedArtists(token) {
   const artists = [];
   while (url) {
     const page = await fetchSpotify(url, token);
-    const section = page.artists || {};
+    const section = page?.artists || {};
     artists.push(...(section.items || []));
     url = section.next;
   }
@@ -455,11 +455,11 @@ async function saveLibraryItems(token, uris, type, progress) {
 
 async function createPlaylist(token, playlist) {
   const marker = `[SpotiFlee source playlist: ${playlist.id}]`;
-  const descriptionParts = [marker, playlist.description, `Источник: ${playlist.url}`].filter(Boolean);
+  const descriptionParts = [marker, playlist.description, `Source: ${playlist.url}`].filter(Boolean);
   return fetchSpotify('/me/playlists', token, {
     method: 'POST',
     body: JSON.stringify({
-      name: `${playlist.name} (копия)`.slice(0, 100),
+      name: `${playlist.name} (copy)`.slice(0, 100),
       description: descriptionParts.join(' ').slice(0, 300),
       public: false,
       collaborative: false
@@ -473,13 +473,14 @@ function isPlaylistPrefix(candidate, source) {
 
 async function findExistingPlaylistCopy(token, sourcePlaylist, targetPlaylists, targetAccountId) {
   const marker = `[SpotiFlee source playlist: ${sourcePlaylist.id}]`;
-  const previousCopyName = `${sourcePlaylist.name} (копия)`;
+  // Older versions named copies "<name> (копия)", so accept both suffixes.
+  const copyNames = [`${sourcePlaylist.name} (copy)`, `${sourcePlaylist.name} (копия)`];
   const matches = targetPlaylists.filter((playlist) => {
     if (playlist.owner?.id !== targetAccountId) return false;
     const description = playlist.description || '';
     return description.includes(marker)
       || description.includes(sourcePlaylist.url)
-      || (playlist.name === previousCopyName && description.includes('SpotiFlee'));
+      || (copyNames.includes(playlist.name) && description.includes('SpotiFlee'));
   });
   if (!matches.length) return null;
 
@@ -546,7 +547,7 @@ async function runTransfer() {
       done += count === total ? 1 : 0;
       const fraction = totals ? Math.min(94, (done / (snapshot.playlists.length + 4)) * 94) : 90;
       $('progress-fill').style.width = `${fraction}%`;
-      $('progress-label').textContent = `${label}${total > 0 ? `: ${count} из ${total}` : ''}`;
+      $('progress-label').textContent = `${label}${total > 0 ? `: ${count} of ${total}` : ''}`;
     };
 
     const targetPlaylists = snapshot.playlists.length
@@ -622,7 +623,7 @@ function showResult(report) {
   const heading = document.createElement('strong');
   heading.textContent = report.errors.length ? 'Partial transfer report' : 'Done. Available music library transferred.';
   const summary = document.createElement('p');
-  summary.textContent = `${report.transferred.saved_tracks} лайкнутых треков обработано в «Любимых треках» · ${report.transferred.saved_albums} альбомов · ${report.transferred.followed_artists} artists · ${report.transferred.playlists.length} плейлистов проверено`;
+  summary.textContent = `${report.transferred.saved_tracks} liked songs · ${report.transferred.saved_albums} albums · ${report.transferred.followed_artists} artists · ${report.transferred.playlists.length} playlists checked`;
   box.append(heading, summary);
   report.transferred.playlists.forEach((playlist) => {
     const link = document.createElement('a');
