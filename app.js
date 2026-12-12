@@ -674,10 +674,13 @@ function clearAll() {
 }
 
 $('copy-redirect').addEventListener('click', async () => {
+  const button = $('copy-redirect');
+  const label = button.dataset.label || button.textContent;
+  button.dataset.label = label;
   try {
     await navigator.clipboard.writeText(redirectInput.value);
-    $('copy-redirect').textContent = 'Copied';
-    window.setTimeout(() => { $('copy-redirect').textContent = 'Copy'; }, 1500);
+    button.textContent = 'Copied';
+    window.setTimeout(() => { button.textContent = label; delete button.dataset.label; }, 1500);
   } catch (_) {
     redirectInput.select();
     document.execCommand('copy');
