@@ -5,10 +5,6 @@
   const selectors = [
     ['body:not(.privacy-page) .github-link', 'Source code', 'Исходный код', 'Бастапқы код', 'Вихідний код', 'सोर्स कोड', 'Code source', '源代码'],
     ['.language-label', 'Language', 'Язык', 'Тіл', 'Мова', 'भाषा', 'Langue', '语言'],
-    ['.hero-copy h1', 'Move your music.|Keep your taste.', 'Перенеси музыку.|Сохрани свой вкус.', 'Музыкаңды көшір.|Талғамыңды сақта.', 'Перенеси музику.|Збережи свій смак.', 'अपना संगीत ले जाएँ।|अपना स्वाद बनाए रखें।', 'Emportez votre musique.|Gardez vos goûts.', '迁移音乐，|保留你的品味。'],
-    ['.hero-copy .intro', 'A new account doesn’t know what you listen to. SpotiFlee moves your saved music, followed artists, and playlists from your old Spotify account to a new one. Review what it finds first; nothing changes until you start the transfer.', 'Новый аккаунт не знает, что ты слушаешь. SpotiFlee переносит сохранённую музыку, артистов и плейлисты со старого Spotify на новый. Сначала проверь найденное: перенос начнётся только по твоей команде.', 'Жаңа аккаунт сенің нені тыңдайтыныңды білмейді. SpotiFlee сақталған музыкаңды, әртістеріңді және плейлистеріңді ескі Spotify аккаунтынан жаңасына көшіреді. Алдымен нәтижені қарап шық; көшіруді өзің бастағанша ештеңе өзгермейді.', 'Новий акаунт не знає, що ти слухаєш. SpotiFlee переносить збережену музику, артистів і плейлисти зі старого Spotify до нового. Спершу переглянь знайдене: перенесення почнеться лише за твоєю командою.', 'नए खाते को पता नहीं कि आप क्या सुनते हैं। SpotiFlee आपके पुराने Spotify खाते से सहेजा संगीत, कलाकार और प्लेलिस्ट नए खाते में ले जाता है। पहले परिणाम देखें; आपकी अनुमति के बिना कुछ नहीं बदलेगा।', 'Un nouveau compte ne connaît pas vos écoutes. SpotiFlee transfère musique enregistrée, artistes suivis et playlists de votre ancien compte Spotify vers le nouveau. Vérifiez le contenu trouvé ; rien ne change avant votre accord.', '新账号不知道你的听歌习惯。SpotiFlee 会将已保存的音乐、关注的艺人和播放列表从旧 Spotify 账号迁移到新账号。先查看内容；只有你开始迁移后才会进行更改。'],
-    ['.hero-note', 'Made for moving between two Spotify accounts. Runs in your browser.', 'Для переноса между двумя аккаунтами Spotify. Работает в браузере.', 'Екі Spotify аккаунты арасында көшіруге арналған. Браузерде жұмыс істейді.', 'Для перенесення між двома акаунтами Spotify. Працює у браузері.', 'दो Spotify खातों के बीच संगीत ले जाने के लिए। ब्राउज़र में चलता है।', 'Conçu pour passer d’un compte Spotify à un autre. Fonctionne dans votre navigateur.', '专为两个 Spotify 账号之间迁移而设计，直接在浏览器中运行。'],
-    ['#transfer-title', 'Bring your music library along', 'Забери свою музыкальную библиотеку с собой', 'Музыкалық кітапханаңды өзіңмен бірге көшір', 'Забери свою музичну бібліотеку із собою', 'अपनी संगीत लाइब्रेरी साथ ले जाएँ', 'Emportez votre bibliothèque musicale', '带上你的音乐库'],
     ['#setup-card h3', 'Connect your Spotify app', 'Подключи приложение Spotify', 'Spotify қолданбасын қос', 'Підключи застосунок Spotify', 'अपना Spotify ऐप कनेक्ट करें', 'Connectez votre application Spotify', '连接 Spotify 应用'],
     ['#setup-card > .step-body > p:first-of-type', 'You’ll need a Client ID from the Spotify Developer Dashboard. It identifies your app; it is not a password or secret key.', 'Понадобится Client ID из Spotify Developer Dashboard. Это идентификатор приложения, а не пароль или секретный ключ.', 'Spotify Developer Dashboard ішінен Client ID қажет. Бұл қолданба идентификаторы, құпиясөз не құпия кілт емес.', 'Знадобиться Client ID із Spotify Developer Dashboard. Це ідентифікатор застосунку, а не пароль чи секретний ключ.', 'Spotify Developer Dashboard से Client ID चाहिए। यह ऐप पहचानकर्ता है, पासवर्ड या गुप्त कुंजी नहीं।', 'Il vous faut le Client ID du Spotify Developer Dashboard. Il identifie l’application, ce n’est ni un mot de passe ni une clé secrète.', '你需要从 Spotify Developer Dashboard 获取 Client ID。它是应用标识符，不是密码或密钥。'],
     ['#setup-card .field-help', 'There is no shared Spotify OAuth app for this project yet. Use a Client ID from your own app; it is not embedded in the code. For Personal Tier, the app owner needs Premium. Add both Spotify accounts under Users and Access (up to five users). Public access requires Business Tier and Spotify approval.', 'У проекта пока нет общего Spotify OAuth-приложения. Используй Client ID своего приложения — он не зашит в код. Для Personal Tier владельцу нужен Premium. Добавь оба аккаунта в Users and Access (до пяти пользователей). Публичный доступ требует Business Tier и одобрения Spotify.', 'Жобада әзірге ортақ Spotify OAuth қолданбасы жоқ. Өз қолданбаңның Client ID-ын пайдалан; ол кодта жоқ. Personal Tier үшін иесіне Premium керек. Екі аккаунтты Users and Access бөліміне қос (бес пайдаланушыға дейін). Ашық қолжетімділікке Business Tier және Spotify мақұлдауы қажет.', 'У проєкту поки немає спільного Spotify OAuth-застосунку. Використай Client ID власного застосунку — його немає в коді. Для Personal Tier власнику потрібен Premium. Додай обидва акаунти в Users and Access (до п’яти користувачів). Публічний доступ потребує Business Tier та схвалення Spotify.', 'इस प्रोजेक्ट का साझा Spotify OAuth ऐप अभी नहीं है। अपने ऐप का Client ID डालें; यह कोड में शामिल नहीं है। Personal Tier के लिए मालिक को Premium चाहिए। दोनों खातों को Users and Access में जोड़ें (अधिकतम पाँच उपयोगकर्ता)। सार्वजनिक उपयोग के लिए Business Tier और Spotify की मंज़ूरी चाहिए।', 'Le projet ne dispose pas encore d’application OAuth Spotify partagée. Utilisez le Client ID de votre application ; il n’est pas intégré au code. Le propriétaire doit avoir Premium en Personal Tier. Ajoutez les deux comptes dans Users and Access (cinq utilisateurs max). L’accès public exige Business Tier et l’accord de Spotify.', '此项目目前没有共享的 Spotify OAuth 应用。请使用你自己的应用 Client ID；代码中没有内置该 ID。Personal Tier 要求应用所有者拥有 Premium。请在 Users and Access 中添加两个账号（最多五位用户）。公开访问需要 Business Tier 和 Spotify 批准。'],
@@ -20,22 +16,12 @@
     ['#review-card h3', 'Check the accounts and confirm the transfer', 'Сверь аккаунты и подтверди перенос', 'Аккаунттарды тексеріп, көшіруді раста', 'Звір акаунти й підтвердь перенесення', 'खातों की जाँच कर स्थानांतरण की पुष्टि करें', 'Vérifiez les comptes et confirmez le transfert', '核对账号并确认迁移'],
     ['#start-transfer', 'Start transfer', 'Начать перенос', 'Көшіруді бастау', 'Почати перенесення', 'स्थानांतरण शुरू करें', 'Démarrer le transfert', '开始迁移'],
     ['.clear-button', 'Clear data and start over', 'Очистить данные и начать заново', 'Деректерді тазалап, қайта бастау', 'Очистити дані й почати знову', 'डेटा मिटाकर फिर शुरू करें', 'Effacer les données et recommencer', '清除数据并重新开始'],
-    ['#moves-title', 'Move what Spotify makes available through its API', 'Переносим то, что Spotify открывает через API', 'Spotify API арқылы қолжетімді деректерді көшіреміз', 'Переносимо те, що Spotify відкриває через API', 'Spotify API में उपलब्ध जानकारी स्थानांतरित करें', 'Transférez les données accessibles via l’API Spotify', '迁移 Spotify API 开放的数据'],
-    ['.feature:nth-child(1) h3', 'Liked songs and albums', 'Любимые треки и альбомы', 'Ұнаған әндер мен альбомдар', 'Улюблені треки й альбоми', 'पसंदीदा गाने और एल्बम', 'Titres et albums aimés', '已赞歌曲和专辑'],
-    ['.feature:nth-child(2) h3', 'Artists', 'Артисты', 'Әртістер', 'Артисти', 'कलाकार', 'Artistes', '艺人'],
-    ['.feature:nth-child(3) h3', 'Your playlists', 'Твои плейлисты', 'Плейлистерің', 'Твої плейлисти', 'आपकी प्लेलिस्ट', 'Vos playlists', '你的播放列表'],
-    ['#later-title', 'Other music services need their own integrations', 'Другие музыкальные сервисы требуют отдельных подключений', 'Басқа музыка сервистеріне бөлек интеграция қажет', 'Інші музичні сервіси потребують окремих інтеграцій', 'अन्य संगीत सेवाओं के लिए अलग इंटीग्रेशन चाहिए', 'Les autres services musicaux nécessitent une intégration dédiée', '其他音乐服务需要单独集成'],
-    ['.setup-help summary', 'How do I create a Spotify app?', 'Как создать приложение Spotify?', 'Spotify қолданбасын қалай жасауға болады?', 'Як створити застосунок Spotify?', 'Spotify ऐप कैसे बनाएँ?', 'Comment créer une application Spotify ?', '如何创建 Spotify 应用？'],
     ['footer > span:first-child', 'Independent open-source project. Not affiliated with Spotify.', 'Независимый open-source проект. Не связан со Spotify.', 'Тәуелсіз ашық бастапқы жоба. Spotify-пен байланысы жоқ.', 'Незалежний open-source проєкт. Не пов’язаний зі Spotify.', 'स्वतंत्र ओपन-सोर्स प्रोजेक्ट। Spotify से संबद्ध नहीं।', 'Projet open source indépendant, sans lien avec Spotify.', '独立开源项目，与 Spotify 无关联。']
   ];
   const translations = Object.fromEntries(selectors.map(row => [row[0], Object.fromEntries(languages.map((lang, i) => [lang, row[i + 1]]))]));
   const extraTranslations = {
     'body:not(.privacy-page) .github-link': {de:'Quellcode',pl:'Kod źródłowy'},
     '.language-label': {de:'Sprache',pl:'Język'},
-    '.hero-copy h1': {de:'Nimm deine Musik mit.|Behalte deinen Geschmack.',pl:'Zabierz swoją muzykę.|Zachowaj swój gust.'},
-    '.hero-copy .intro': {de:'Ein neues Konto kennt deinen Musikgeschmack noch nicht. SpotiFlee überträgt gespeicherte Musik, gefolgte Künstler und Playlists von deinem alten Spotify-Konto auf ein neues. Sieh dir zuerst die gefundenen Daten an. Übertragen wird erst, wenn du startest.',pl:'Nowe konto nie zna Twojego gustu muzycznego. SpotiFlee przenosi zapisaną muzykę, obserwowanych artystów i playlisty ze starego konta Spotify na nowe. Najpierw sprawdź znalezione dane. Transfer rozpocznie się dopiero po Twoim uruchomieniu.'},
-    '.hero-note': {de:'Für den Wechsel zwischen zwei Spotify-Konten. Läuft direkt im Browser.',pl:'Do przenoszenia między dwoma kontami Spotify. Działa w przeglądarce.'},
-    '#transfer-title': {de:'Nimm deine Musikbibliothek mit',pl:'Zabierz ze sobą swoją bibliotekę muzyczną'},
     '#setup-card h3': {de:'Verbinde deine Spotify-App',pl:'Połącz aplikację Spotify'},
     '#setup-card > .step-body > p:first-of-type': {de:'Du brauchst eine Client ID aus dem Spotify Developer Dashboard. Sie identifiziert deine App und ist weder Passwort noch geheimer Schlüssel.',pl:'Potrzebujesz Client ID z Spotify Developer Dashboard. To identyfikator aplikacji, a nie hasło ani tajny klucz.'},
     '#setup-card .field-help': {de:'Für dieses Projekt gibt es noch keine gemeinsame Spotify-OAuth-App. Verwende die Client ID deiner eigenen App; sie ist nicht im Code hinterlegt. Im Personal Tier benötigt der App-Inhaber Premium. Füge beide Spotify-Konten unter Users and Access hinzu (bis zu fünf Nutzer). Öffentlicher Zugriff erfordert Business Tier und die Genehmigung von Spotify.',pl:'Projekt nie ma jeszcze wspólnej aplikacji Spotify OAuth. Użyj Client ID własnej aplikacji — nie ma jej w kodzie. W Personal Tier właściciel aplikacji musi mieć Premium. Dodaj oba konta Spotify w Users and Access (do pięciu użytkowników). Publiczny dostęp wymaga Business Tier i zgody Spotify.'},
@@ -47,15 +33,100 @@
     '#review-card h3': {de:'Konten prüfen und Übertragung bestätigen',pl:'Sprawdź konta i potwierdź transfer'},
     '#start-transfer': {de:'Übertragung starten',pl:'Rozpocznij transfer'},
     '.clear-button': {de:'Daten löschen und neu starten',pl:'Wyczyść dane i zacznij od nowa'},
-    '#moves-title': {de:'Übertrage, was Spotify über seine API bereitstellt',pl:'Przenosimy dane udostępniane przez API Spotify'},
-    '.feature:nth-child(1) h3': {de:'Lieblingssongs und Alben',pl:'Polubione utwory i albumy'},
-    '.feature:nth-child(2) h3': {de:'Künstler',pl:'Artyści'},
-    '.feature:nth-child(3) h3': {de:'Deine Playlists',pl:'Twoje playlisty'},
-    '#later-title': {de:'Andere Musikdienste brauchen eigene Integrationen',pl:'Inne serwisy muzyczne wymagają osobnych integracji'},
-    '.setup-help summary': {de:'Wie erstelle ich eine Spotify-App?',pl:'Jak utworzyć aplikację Spotify?'},
     'footer > span:first-child': {de:'Unabhängiges Open-Source-Projekt. Nicht mit Spotify verbunden.',pl:'Niezależny projekt open source. Nie jest powiązany ze Spotify.'}
   };
   for (const [selector, values] of Object.entries(extraTranslations)) Object.assign(translations[selector], values);
+  const pageTranslations = {
+      ".hero-copy h1": {
+          "en": "Moving to a new Spotify account?",
+          "ru": "Переезжаешь на новый аккаунт Spotify?",
+          "kk": "Жаңа Spotify аккаунтына көшесің бе?",
+          "uk": "Переїжджаєш на новий акаунт Spotify?",
+          "hi": "नए Spotify खाते पर जा रहे हैं?",
+          "fr": "Vous passez à un nouveau compte Spotify ?",
+          "zh-Hans": "要换新的 Spotify 账号？",
+          "de": "Wechselst du zu einem neuen Spotify-Konto?",
+          "pl": "Przenosisz się na nowe konto Spotify?"
+      },
+      ".hero-copy .intro": {
+          "en": "I made this when I switched Spotify accounts and didn’t want to like everything again by hand. It copies your liked songs, saved albums, followed artists and the playlists you made. You’ll see what it found before anything is copied.",
+          "ru": "Я сделал это, когда менял аккаунт Spotify и не хотел заново лайкать всё вручную. Сайт копирует лайкнутые треки, сохранённые альбомы, подписки на артистов и твои плейлисты. Перед переносом ты увидишь, что нашлось.",
+          "kk": "Мұны Spotify аккаунтымды ауыстырғанда, бәрін қайтадан қолмен лайктағым келмегендіктен жасадым. Сайт ұнаған әндерді, сақталған альбомдарды, жазылған әртістерді және өз плейлистеріңді көшіреді. Көшірмес бұрын не табылғанын көресің.",
+          "uk": "Я зробив це, коли міняв акаунт Spotify і не хотів знову лайкати все вручну. Сайт копіює вподобані треки, збережені альбоми, підписки на артистів і твої плейлисти. Перед перенесенням ти побачиш, що знайшлося.",
+          "hi": "मैंने इसे तब बनाया जब मैंने Spotify खाता बदला और सब कुछ फिर से हाथ से लाइक नहीं करना चाहता था। यह आपके पसंद किए गाने, सहेजे एल्बम, फ़ॉलो किए कलाकार और आपकी बनाई प्लेलिस्ट कॉपी करता है। कॉपी से पहले आप देखेंगे कि क्या मिला।",
+          "fr": "Je l’ai fait en changeant de compte Spotify, pour ne pas tout re-liker à la main. Le site copie vos titres likés, albums enregistrés, artistes suivis et vos propres playlists. Vous voyez ce qui a été trouvé avant toute copie.",
+          "zh-Hans": "我换 Spotify 账号时不想再手动点一遍喜欢，就做了这个。它会复制你喜欢的歌曲、收藏的专辑、关注的艺人和你创建的播放列表。复制之前你会先看到找到了什么。",
+          "de": "Ich habe das gebaut, als ich mein Spotify-Konto gewechselt habe und nicht alles neu liken wollte. Es kopiert gelikte Songs, gespeicherte Alben, gefolgte Künstler und deine eigenen Playlists. Bevor etwas kopiert wird, siehst du, was gefunden wurde.",
+          "pl": "Zrobiłem to, kiedy zmieniałem konto Spotify i nie chciałem znowu wszystkiego lajkować ręcznie. Strona kopiuje polubione utwory, zapisane albumy, obserwowanych artystów i Twoje playlisty. Zanim cokolwiek zostanie skopiowane, zobaczysz, co znaleziono."
+      },
+      "#moves-title": {
+          "en": "What gets copied",
+          "ru": "Что переносится",
+          "kk": "Не көшіріледі",
+          "uk": "Що переноситься",
+          "hi": "क्या कॉपी होता है",
+          "fr": "Ce qui est copié",
+          "zh-Hans": "会复制什么",
+          "de": "Was kopiert wird",
+          "pl": "Co jest kopiowane"
+      },
+      ".moves-list li:nth-child(1)": {
+          "en": "Liked songs, straight into Liked Songs on the new account (not into a playlist).",
+          "ru": "Лайкнутые треки, прямо в «Любимые треки» нового аккаунта (не в плейлист).",
+          "kk": "Ұнаған әндер жаңа аккаунттың «Ұнаған әндер» бөліміне түседі (плейлистке емес).",
+          "uk": "Вподобані треки, одразу у «Вподобані» нового акаунта (не в плейлист).",
+          "hi": "पसंद किए गाने, सीधे नए खाते के Liked Songs में (प्लेलिस्ट में नहीं)।",
+          "fr": "Titres likés, directement dans « Titres likés » du nouveau compte (pas dans une playlist).",
+          "zh-Hans": "喜欢的歌曲，直接进入新账号的“已点赞的歌曲”（不是播放列表）。",
+          "de": "Gelikte Songs, direkt in „Lieblingssongs“ des neuen Kontos (nicht in eine Playlist).",
+          "pl": "Polubione utwory, prosto do „Polubionych” na nowym koncie (nie do playlisty)."
+      },
+      ".moves-list li:nth-child(2)": {
+          "en": "Saved albums and followed artists.",
+          "ru": "Сохранённые альбомы и подписки на артистов.",
+          "kk": "Сақталған альбомдар мен жазылған әртістер.",
+          "uk": "Збережені альбоми й підписки на артистів.",
+          "hi": "सहेजे एल्बम और फ़ॉलो किए कलाकार।",
+          "fr": "Albums enregistrés et artistes suivis.",
+          "zh-Hans": "收藏的专辑和关注的艺人。",
+          "de": "Gespeicherte Alben und gefolgte Künstler.",
+          "pl": "Zapisane albumy i obserwowani artyści."
+      },
+      ".moves-list li:nth-child(3)": {
+          "en": "Playlists you made, as private copies in the same order. Other people’s and collaborative playlists are skipped.",
+          "ru": "Твои плейлисты, как приватные копии в том же порядке. Чужие и совместные плейлисты пропускаются.",
+          "kk": "Өз плейлистерің, сол ретпен жеке көшірме ретінде. Басқалардың және бірлескен плейлистер өткізіліп жіберіледі.",
+          "uk": "Твої плейлисти, як приватні копії в тому ж порядку. Чужі та спільні плейлисти пропускаються.",
+          "hi": "आपकी बनाई प्लेलिस्ट, उसी क्रम में निजी कॉपी के रूप में। दूसरों की और सहयोगी प्लेलिस्ट छोड़ दी जाती हैं।",
+          "fr": "Vos playlists, en copies privées dans le même ordre. Les playlists d’autres personnes et collaboratives sont ignorées.",
+          "zh-Hans": "你创建的播放列表，以相同顺序复制为私密列表。别人的和协作播放列表会跳过。",
+          "de": "Deine Playlists, als private Kopien in gleicher Reihenfolge. Fremde und gemeinsame Playlists werden übersprungen.",
+          "pl": "Twoje playlisty, jako prywatne kopie w tej samej kolejności. Cudze i wspólne playlisty są pomijane."
+      },
+      ".moves-list li:nth-child(4)": {
+          "en": "Not copied: listening history, Wrapped and recommendations. Spotify’s API doesn’t give access to them.",
+          "ru": "Не переносится: история прослушивания, Wrapped и рекомендации. API Spotify их не отдаёт.",
+          "kk": "Көшірілмейді: тыңдау тарихы, Wrapped және ұсыныстар. Spotify API оларды бермейді.",
+          "uk": "Не переноситься: історія прослуховування, Wrapped і рекомендації. API Spotify їх не віддає.",
+          "hi": "कॉपी नहीं होता: सुनने का इतिहास, Wrapped और सुझाव। Spotify API इन्हें नहीं देता।",
+          "fr": "Non copié : historique d’écoute, Wrapped et recommandations. L’API Spotify n’y donne pas accès.",
+          "zh-Hans": "不会复制：收听历史、Wrapped 和推荐。Spotify API 不提供这些数据。",
+          "de": "Nicht kopiert: Hörverlauf, Wrapped und Empfehlungen. Die Spotify-API gibt sie nicht heraus.",
+          "pl": "Nie jest kopiowane: historia słuchania, Wrapped i rekomendacje. API Spotify ich nie udostępnia."
+      },
+      ".privacy-strip p": {
+          "en": "There’s no server behind this site. Your Spotify token stays in this tab, and the copy of your old library is deleted after the transfer or when you close the tab.",
+          "ru": "У сайта нет своего сервера. Токен Spotify остаётся в этой вкладке, а копия старой библиотеки удаляется после переноса или когда закроешь вкладку.",
+          "kk": "Сайттың өз сервері жоқ. Spotify токені осы қойындыда қалады, ал ескі кітапхана көшірмесі көшіруден кейін немесе қойындыны жапқанда өшіріледі.",
+          "uk": "У сайту немає власного сервера. Токен Spotify лишається в цій вкладці, а копія старої бібліотеки видаляється після перенесення або коли закриєш вкладку.",
+          "hi": "इस साइट के पीछे कोई सर्वर नहीं है। आपका Spotify टोकन इसी टैब में रहता है, और पुरानी लाइब्रेरी की कॉपी ट्रांसफ़र के बाद या टैब बंद करने पर हट जाती है।",
+          "fr": "Ce site n’a pas de serveur. Votre jeton Spotify reste dans cet onglet, et la copie de l’ancienne bibliothèque est supprimée après le transfert ou à la fermeture de l’onglet.",
+          "zh-Hans": "这个网站没有服务器。你的 Spotify 令牌只留在当前标签页，旧音乐库的副本会在迁移完成或关闭标签页后删除。",
+          "de": "Hinter dieser Seite steht kein Server. Dein Spotify-Token bleibt in diesem Tab, und die Kopie deiner alten Bibliothek wird nach der Übertragung oder beim Schließen des Tabs gelöscht.",
+          "pl": "Ta strona nie ma serwera. Token Spotify zostaje w tej karcie, a kopia starej biblioteki jest usuwana po transferze lub po zamknięciu karty."
+      }
+  };
+  Object.assign(translations, pageTranslations);
   const matchLanguage = value => {
     const v = (value || '').toLowerCase();
     if (v.startsWith('zh')) return 'zh-Hans';
@@ -72,10 +143,7 @@
       const element = document.querySelector(selector);
       if (!element) continue;
       const value = map[lang] || map.en;
-      if (selector === '.hero-copy h1') {
-        const parts = value.split('|');
-        element.innerHTML = `${parts[0]}<br><em>${parts.slice(1).join(' ')}</em>`;
-      } else if (selector === '#connect-source' || selector === '#connect-target' || selector === '#start-transfer') {
+      if (selector === '#connect-source' || selector === '#connect-target' || selector === '#start-transfer') {
         const arrow = element.querySelector('[aria-hidden="true"]');
         element.firstChild.textContent = `${value} `;
         if (arrow) element.append(arrow);

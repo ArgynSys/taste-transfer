@@ -50,7 +50,6 @@ function setStep(step) {
     card.classList.toggle('active', index + 1 === step);
     card.classList.toggle('done', index + 1 < step);
   });
-  $('step-count').textContent = `STEP ${String(step).padStart(2, '0')} / 03`;
 }
 
 function base64Url(bytes) {

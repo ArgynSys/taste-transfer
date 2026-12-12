@@ -10,7 +10,7 @@
   <meta property="og:title" content="SpotiFlee — move your Spotify library">
   <meta property="og:description" content="Move saved music, artists, and playlists from one Spotify account to another. No server, no token storage.">
   <meta property="og:image" content="https://argynsys.github.io/taste-transfer/assets/og-card.png">
-  <meta property="og:image:alt" content="SpotiFlee: дерзкая утка уносит музыкальную библиотеку в чемодане">
+  <meta property="og:image:alt" content="SpotiFlee duck carrying records in a suitcase">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="SpotiFlee — move your Spotify library">
   <meta name="twitter:description" content="Old Spotify account → new one. Your music comes with you.">
@@ -45,22 +45,13 @@
   <main>
     <section class="hero" aria-labelledby="page-title">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="live-dot"></span> SPOTIFY → SPOTIFY</p>
-        <h1 id="page-title">Move your music.<br><em>Keep your taste.</em></h1>
-        <p class="intro">A new account doesn’t know what you listen to. SpotiFlee moves your saved music, followed artists, and playlists from your old Spotify account to a new one. Review what it finds first; nothing changes until you start the transfer.</p>
-        <div class="hero-note"><span aria-hidden="true">↳</span> Made for moving between two Spotify accounts. Runs in your browser.</div>
+        <h1 id="page-title">Moving to a new Spotify account?</h1>
+        <p class="intro">I made this when I switched Spotify accounts and didn’t want to like everything again by hand. It copies your liked songs, saved albums, followed artists and the playlists you made. You’ll see what it found before anything is copied.</p>
       </div>
       <img class="hero-mascot" src="assets/spotiflee-duck.png" alt="A cheeky duck in headphones carrying records in a suitcase">
     </section>
 
-    <section class="workspace" aria-labelledby="transfer-title">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">TRANSFER</p>
-          <h2 id="transfer-title">Bring your music library along</h2>
-        </div>
-        <span class="step-count" id="step-count">ШАГ 01 / 03</span>
-      </div>
+    <section class="workspace" aria-label="Transfer">
 
       <div class="step-card active" id="setup-card">
         <div class="step-index">01</div>
@@ -114,44 +105,19 @@
       </div>
 
       <div class="privacy-strip">
-        <span class="privacy-icon" aria-hidden="true">◉</span>
-        <p><strong>Your data stays with you.</strong> This site does not send it to its own server. Tokens stay in tab memory; a temporary library snapshot stays in session storage during transfer. Close the tab or choose “Clear data”.</p>
+        <p>There’s no server behind this site. Your Spotify token stays in this tab, and the copy of your old library is deleted after the transfer or when you close the tab.</p>
       </div>
       <button class="clear-button" id="clear-data" type="button">Clear data and start over</button>
     </section>
 
     <section class="what-moves" aria-labelledby="moves-title">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">WHAT MOVES</p>
-          <h2 id="moves-title">Move what Spotify makes available through its API</h2>
-        </div>
-      </div>
-      <div class="feature-grid">
-        <article class="feature"><span class="feature-number">01</span><h3>Liked songs and albums</h3><p>Liked tracks are saved to Spotify Liked Songs. They do not become a separate playlist.</p></article>
-        <article class="feature"><span class="feature-number">02</span><h3>Artists</h3><p>Followed artists from your old account.</p></article>
-        <article class="feature"><span class="feature-number">03</span><h3>Your playlists</h3><p>Copies of your own playlists, keeping track order. They are private in the new account.</p></article>
-      </div>
-      <div class="not-moves"><strong>About Spotify’s recommendation model</strong><p>Spotify has no API to export or write its Taste Profile. Moving your library and personal playlists carries over available music data, but cannot copy algorithmic recommendations, Wrapped, or your full listening history.</p></div>
-    </section>
-
-    <section class="later" aria-labelledby="later-title">
-      <p class="eyebrow">WHAT’S NEXT</p>
-      <h2 id="later-title">Other music services need their own integrations</h2>
-      <p>YouTube Music, Deezer, and SoundCloud are not connected yet. Each needs a separate adapter based on what its official API supports. Regular YouTube channel subscriptions will not be treated as music artists.</p>
-    </section>
-
-    <section class="setup-help" id="setup-help">
-      <details>
-        <summary>How do I create a Spotify app?</summary>
-        <ol>
-          <li>Open the <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener noreferrer">Spotify Developer Dashboard</a> and create an app.</li>
-          <li>Copy its Client ID and paste it into the form above.</li>
-          <li>Add the Redirect URI shown above in your app settings. It must match exactly.</li>
-          <li>For Spotify Personal Tier, add both accounts under Users and Access. The app owner needs Premium; up to five users are allowed.</li>
-        </ol>
-        <p>Spotify Personal Tier is for personal projects: the owner needs Premium, and every account that signs in must be added under Users and Access (up to five users). A public OAuth app requires Business Tier, business verification, and Spotify approval. The site is public, but it does not have a shared Client ID.</p>
-      </details>
+      <h2 id="moves-title">What gets copied</h2>
+      <ul class="moves-list">
+        <li>Liked songs, straight into Liked Songs on the new account (not into a playlist).</li>
+        <li>Saved albums and followed artists.</li>
+        <li>Playlists you made, as private copies in the same order. Other people’s and collaborative playlists are skipped.</li>
+        <li>Not copied: listening history, Wrapped and recommendations. Spotify’s API doesn’t give access to them.</li>
+      </ul>
     </section>
   </main>
 
